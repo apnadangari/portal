@@ -1727,7 +1727,7 @@ onValue(ref(db, 'users'), (snap) => {
       }
     };
 
-    function renderPostsList() {
+        function renderPostsList() {
       let list = [...cachedPosts];
       if (currentFeedFilter === 'top') {
         list.sort((a, b) => Object.keys(b.likes || {}).length - Object.keys(a.likes || {}).length);
@@ -1746,10 +1746,7 @@ onValue(ref(db, 'users'), (snap) => {
         const canDelete = currentUser && (p.uid === currentUser.uid || isAdmin);
         const safeText = (p.text || '').replace(/</g, '&lt;').replace(/(#\w+)/g, '<span class="text-blue-600 font-semibold">$1</span>');
 
-        
-              </button>
-            </div>
-            <span>🔖</span>let attachHTML = '';
+        let attachHTML = '';
         if (p.attachment?.type === 'image' && p.attachment.data) {
           attachHTML = `<div class="relative mt-2 cursor-pointer group" onclick="openFullImage('${p.attachment.data}')">
             <img src="${p.attachment.data}" class="w-full h-40 object-cover rounded-2xl border border-slate-200" />
@@ -1769,7 +1766,7 @@ onValue(ref(db, 'users'), (snap) => {
         }
 
         return `<article class="surface bg-white p-3.5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-                    <div class="flex justify-between items-start">
+          <div class="flex justify-between items-start">
             <div class="flex items-center gap-2.5">
               <img src="${av}" class="w-9 h-9 rounded-full object-cover border-2 border-emerald-600" />
               <div>
@@ -1793,6 +1790,7 @@ onValue(ref(db, 'users'), (snap) => {
                 <span>↗️</span><span>Share</span>
               </button>
             </div>
+            <span>🔖</span>
           </div>
         </article>`;
       }).join('') : '<p class="text-center text-xs text-slate-500 py-8">अभी इस फ़िल्टर में कोई पोस्ट नहीं है—पहली पोस्ट आप करें!</p>';
@@ -1807,12 +1805,7 @@ onValue(ref(db, 'users'), (snap) => {
       toast('🚩 Report Admin को भेज दी गई है');
     };
 
-
-    window.reportPost = async (id) => {
-      if (!currentUser) return openAuthModal('login');
-      await push(ref(db, 'reports'), { postId: id, by: currentUser.uid, at: Date.now() });
-      toast('🚩 Report Admin को भेज दी गई है');
-    };
+      
 
             // ================= DAILY LIFAFA + LIVE DANGARI WEATHER =================
     let lifafaBusy = false;
