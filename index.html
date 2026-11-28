@@ -1,11 +1,7 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <script>
-  window.onerror = function(msg, url, line) {
-    alert("❌ JS Error (Line " + line + "): " + msg);
-  };
-</script>
+
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -2791,6 +2787,27 @@ onValue(ref(db, 'users'), (snap) => {
       toast('📋 मारवाड़ी बात Copy हो गई!');
     };
       
+    // Force Seva / Mandi Full-Screen Tab Fix
+    document.querySelectorAll('nav button, footer button, .bottom-nav button').forEach(btn => {
+      if (btn.textContent.includes('Seva') || (btn.getAttribute('onclick') || '').includes('seva')) {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.page').forEach(p => {
+            p.classList.remove('active');
+            p.style.display = 'none';
+          });
+          const sevaEl = document.getElementById('page-seva');
+          if (sevaEl) {
+            sevaEl.classList.add('active');
+            sevaEl.style.display = 'block';
+          }
+        });
+      } else if ((btn.getAttribute('onclick') || '').includes('page') || (btn.getAttribute('onclick') || '').includes('Tab') || (btn.getAttribute('onclick') || '').includes('switch')) {
+        btn.addEventListener('click', () => {
+          const sevaEl = document.getElementById('page-seva');
+          if (sevaEl) sevaEl.style.display = '';
+        });
+      }
+    });
 
   </script>
 </body>
