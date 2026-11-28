@@ -2787,27 +2787,34 @@ onValue(ref(db, 'users'), (snap) => {
       toast('📋 मारवाड़ी बात Copy हो गई!');
     };
       
-    // Force Seva / Mandi Full-Screen Tab Fix
-    document.querySelectorAll('nav button, footer button, .bottom-nav button').forEach(btn => {
-      if (btn.textContent.includes('Seva') || (btn.getAttribute('onclick') || '').includes('seva')) {
+       // Clean Single-Page Tab Switcher (Zero Overlap Fix)
+    (function setupCleanTabs() {
+      const style = document.createElement('style');
+      style.textContent = `.page { display: none !important; } .page.active { display: block !important; }`;
+      document.head.appendChild(style);
+
+      const map = { gaon: 'page-home', seva: 'page-seva', earn: 'page-games', rank: 'page-rank', profile: 'page-profile' };
+      document.querySelectorAll('nav button, footer button, .bottom-nav button').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.page').forEach(p => {
-            p.classList.remove('active');
-            p.style.display = 'none';
-          });
-          const sevaEl = document.getElementById('page-seva');
-          if (sevaEl) {
-            sevaEl.classList.add('active');
-            sevaEl.style.display = 'block';
+          const txt = btn.textContent.toLowerCase();
+          let targetId = null;
+          if (txt.includes('gaon') || txt.includes('home')) targetId = map.gaon;
+          else if (txt.includes('seva') || txt.includes('mandi')) targetId = map.seva;
+          else if (txt.includes('earn')) targetId = map.earn;
+          else if (txt.includes('rank')) targetId = map.rank;
+          else if (txt.includes('profile')) targetId = map.profile;
+
+          if (targetId && document.getElementById(targetId)) {
+            document.querySelectorAll('.page').forEach(p => {
+              p.style.display = '';
+              p.classList.remove('active');
+            });
+            document.getElementById(targetId).classList.add('active');
           }
         });
-      } else if ((btn.getAttribute('onclick') || '').includes('page') || (btn.getAttribute('onclick') || '').includes('Tab') || (btn.getAttribute('onclick') || '').includes('switch')) {
-        btn.addEventListener('click', () => {
-          const sevaEl = document.getElementById('page-seva');
-          if (sevaEl) sevaEl.style.display = '';
-        });
-      }
-    });
+      });
+    })();
+
 
   </script>
 </body>
