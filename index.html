@@ -170,15 +170,19 @@
       </div>
 
 
-      <!-- Create Post Composer Card -->
+            <!-- Create Post Composer Card -->
       <div class="surface bg-white p-3.5 rounded-3xl border border-slate-200 shadow-sm space-y-2.5">
-        <div class="flex items-center gap-2.5">
-          <div class="relative shrink-0">
+        <div class="flex items-start gap-2.5">
+          <div class="relative shrink-0 mt-0.5">
             <img id="composerAvatar" src="https://ui-avatars.com/api/?name=User&background=065f46&color=fff" class="w-10 h-10 rounded-full object-cover border border-emerald-600" />
             <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
           </div>
-          <input id="homePostInput" type="text" maxlength="500" placeholder="Aap kya share karna chahte ho?" class="flex-1 bg-slate-100 dark:bg-slate-800 px-4 py-2.5 rounded-full text-xs outline-none" />
+          <div class="flex-1 space-y-1.5">
+            <input id="homePostTitle" type="text" maxlength="120" placeholder="📰 न्यूज़ हेडलाइन / शीर्षक (वैकल्पिक)..." class="w-full bg-amber-50/70 border border-amber-200 px-3.5 py-2 rounded-2xl text-xs font-extrabold text-slate-900 placeholder:font-semibold placeholder:text-amber-800/60 outline-none focus:border-emerald-600" />
+            <textarea id="homePostInput" rows="2" maxlength="1000" placeholder="पूरी खबर या आप क्या share karna chahte ho?" class="w-full bg-slate-100 dark:bg-slate-800 px-3.5 py-2.5 rounded-2xl text-xs outline-none resize-none"></textarea>
+          </div>
         </div>
+
 
   
               <!-- Optional Attachment Preview with Thumbnail -->
@@ -1627,26 +1631,31 @@ onValue(ref(db, 'users'), (snap) => {
       document.getElementById('attachPreviewBox').classList.remove('hidden');
     };
 
-    window.createSocialPost = async () => {
+        window.createSocialPost = async () => {
       if (!currentUser) return openAuthModal('login');
+      const titleInp = document.getElementById('homePostTitle');
       const inp = document.getElementById('homePostInput');
+      const title = titleInp ? titleInp.value.trim() : '';
       const text = inp.value.trim();
-      if (text.length < 2 && !postAttachment) return toast('कुछ लिखें या फोटो/नोट जोड़ें');
+      if (text.length < 2 && title.length < 2 && !postAttachment) return toast('कुछ लिखें या फोटो/नोट जोड़ें');
       await ensureUserProfile(currentUser);
       await push(ref(db, 'posts'), {
         uid: currentUser.uid,
         name: userProfile.name,
         username: userProfile.username,
         ward: userProfile.ward || 'Dangari',
+        title: title || null,
         text,
         attachment: postAttachment || null,
         likes: {},
         createdAt: Date.now()
       });
+      if (titleInp) titleInp.value = '';
       inp.value = '';
       clearPostAttachment();
       await addPoints(3, 'New Social Post');
     };
+
 
     window.toggleLikePost = async (postId) => {
       if (!currentUser) return openAuthModal('login');
@@ -1737,7 +1746,10 @@ onValue(ref(db, 'users'), (snap) => {
         const canDelete = currentUser && (p.uid === currentUser.uid || isAdmin);
         const safeText = (p.text || '').replace(/</g, '&lt;').replace(/(#\w+)/g, '<span class="text-blue-600 font-semibold">$1</span>');
 
-        let attachHTML = '';
+        
+              </button>
+            </div>
+            <span>🔖</span>let attachHTML = '';
         if (p.attachment?.type === 'image' && p.attachment.data) {
           attachHTML = `<div class="relative mt-2 cursor-pointer group" onclick="openFullImage('${p.attachment.data}')">
             <img src="${p.attachment.data}" class="w-full h-40 object-cover rounded-2xl border border-slate-200" />
@@ -1757,7 +1769,7 @@ onValue(ref(db, 'users'), (snap) => {
         }
 
         return `<article class="surface bg-white p-3.5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-          <div class="flex justify-between items-start">
+                    <div class="flex justify-between items-start">
             <div class="flex items-center gap-2.5">
               <img src="${av}" class="w-9 h-9 rounded-full object-cover border-2 border-emerald-600" />
               <div>
@@ -1769,6 +1781,7 @@ onValue(ref(db, 'users'), (snap) => {
               ? `<button type="button" onclick="deleteMyPost('${p.id}')" class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">🗑️ Delete</button>`
               : `<button type="button" onclick="reportPost('${p.id}')" class="text-slate-400 font-bold text-sm px-1">•••</button>`}
           </div>
+          ${p.title ? `<h3 class="text-sm font-black text-slate-900 dark:text-white leading-snug pt-1">${String(p.title).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</h3>` : ''}
           ${safeText ? `<p class="text-xs leading-relaxed pt-0.5">${safeText}</p>` : ''}
           ${attachHTML}
           <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-600">
@@ -1776,11 +1789,10 @@ onValue(ref(db, 'users'), (snap) => {
               <button type="button" onclick="toggleLikePost('${p.id}')" class="flex items-center gap-1 ${isLiked ? 'text-rose-600 font-bold' : ''}">
                 <span>${isLiked ? '❤️' : '🤍'}</span><span>${likeCount}</span>
               </button>
-              <button type="button" onclick="sharePostText('${displayName.replace(/'/g, '')}', '${(p.text || '').replace(/'/g, '').slice(0, 60)}')" class="flex items-center gap-1">
+              <button type="button" onclick="sharePostText('${displayName.replace(/'/g, '')}', '${(p.text || '').replace(/'/g, '').replace(/\n/g, ' ').slice(0, 160)}', '${(p.title || '').replace(/'/g, '').replace(/\n/g, ' ')}')" class="flex items-center gap-1">
                 <span>↗️</span><span>Share</span>
               </button>
             </div>
-            <span>🔖</span>
           </div>
         </article>`;
       }).join('') : '<p class="text-center text-xs text-slate-500 py-8">अभी इस फ़िल्टर में कोई पोस्ट नहीं है—पहली पोस्ट आप करें!</p>';
