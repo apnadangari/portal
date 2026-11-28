@@ -2860,7 +2860,61 @@ onValue(ref(db, 'users'), (snap) => {
       });
     })();
 
+    // VIRAL TEASER SHARE ENGINE (HALF NEWS ON WHATSAPP, FULL ON PORTAL)
+    window.sharePost = (postId) => {
+      const card = document.querySelector(`[data-post-id="${postId}"]`) || document.getElementById(`post-${postId}`);
+      let rawText = '';
 
+      if (card) {
+        const bodyEl = card.querySelector('.post-text, .post-body, p');
+        rawText = bodyEl ? bodyEl.innerText.trim() : card.innerText.trim();
+      }
+
+      // Take only first 135 characters as teaser so user has to visit website
+      const teaser = rawText.length > 135
+        ? rawText.slice(0, 135).trim() + '...'
+        : (rawText || 'डांगरी गांव की आज की बड़ी खबर और ताज़ा अपडेट...');
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const postUrl = `${baseUrl}?post=${encodeURIComponent(postId)}`;
+
+      const waMessage =
+        `📰 *डांगरी न्यूज़ अपडेट*\n\n` +
+        `"${teaser}"\n\n` +
+        `👇 *पूरी खबर और फोटो देखने के लिए नीचे लिंक खोलें:*\n` +
+        `${postUrl}`;
+
+      if (navigator.share) {
+        navigator.share({
+          title: 'अपना डांगरी - ताज़ा खबर',
+          text: waMessage
+        }).catch(() => {});
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(waMessage)}`, '_blank');
+      }
+    };
+
+    // AUTO-HIGHLIGHT SHARED POST WHEN OPENED FROM WHATSAPP LINK
+    window.addEventListener('load', () => {
+      const sharedId = new URLSearchParams(window.location.search).get('post');
+      if (!sharedId) return;
+
+      let tries = 0;
+      const finder = setInterval(() => {
+        tries++;
+        const target = document.querySelector(`[data-post-id="${sharedId}"]`) || document.getElementById(`post-${sharedId}`);
+        if (target) {
+          clearInterval(finder);
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.style.transition = 'box-shadow 0.4s ease, border-color 0.4s ease';
+          target.style.boxShadow = '0 0 0 3px #f59e0b, 0 12px 30px rgba(245,158,11,0.25)';
+          target.style.borderColor = '#f59e0b';
+        }
+        if (tries > 20) clearInterval(finder);
+      }, 400);
+    });
+
+    
   </script>
     <!-- FULL-SCREEN DEDICATED LIFAFA REWARD SCREEN -->
   <div id="lifafaFullScreen" class="fixed inset-0 z-[9999] hidden bg-slate-950 text-white flex-col justify-between p-4">
