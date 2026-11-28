@@ -1779,7 +1779,7 @@ onValue(ref(db, 'users'), (snap) => {
       }
     }
 
-    window.startDailyLifafa = () => {
+        window.startDailyLifafa = () => {
       if (!currentUser) return openAuthModal('login');
       if (lifafaBusy) return;
       if (userProfile?.lastLifafaDate === todayKey()) {
@@ -1787,26 +1787,48 @@ onValue(ref(db, 'users'), (snap) => {
       }
 
       lifafaBusy = true;
-      const btn = document.getElementById('openLifafaBtn');
+      const screen = document.getElementById('lifafaFullScreen');
+      const counterEl = document.getElementById('lifafaBigCounter');
+      const msgEl = document.getElementById('lifafaCenterMsg');
+      const backBtn = document.getElementById('lifafaBackBtn');
+
       let sec = 5;
-      btn.disabled = true;
-      btn.textContent = `⏳ लिफ़ाफ़ा खुल रहा है... (${sec}s)`;
+      counterEl.textContent = sec;
+      counterEl.className = 'text-7xl font-black text-amber-400 tracking-tight py-1';
+      msgEl.textContent = 'कृपया प्रतीक्षा करें... आपका लिफ़ाफ़ा खुल रहा है';
+      backBtn.classList.add('hidden');
+      screen.classList.remove('hidden');
+      screen.classList.add('flex');
 
       const timer = setInterval(async () => {
         sec--;
         if (sec > 0) {
-          btn.textContent = `⏳ लिफ़ाफ़ा खुल रहा है... (${sec}s)`;
+          counterEl.textContent = sec;
         } else {
           clearInterval(timer);
-          const winCoins = Math.floor(Math.random() * 7) + 2; // 2 to 8 Coins (Zero-Loss!)
+          const winCoins = Math.floor(Math.random() * 7) + 2; // 2 to 8 Coins
           await update(ref(db, `users/${currentUser.uid}`), { lastLifafaDate: todayKey() });
           if (userProfile) userProfile.lastLifafaDate = todayKey();
           await awardGameCoins(winCoins, 'Daily Gaon Lifafa', true);
+
+          counterEl.className = 'text-5xl font-black text-emerald-400 tracking-tight py-1';
+          counterEl.textContent = `🎉 +${winCoins} Coins!`;
+          msgEl.textContent = 'बधाई हो! शगुन बोनस आपके वॉलेट में जुड़ गया है।';
+          backBtn.classList.remove('hidden');
           lifafaBusy = false;
           refreshLifafaUI();
         }
       }, 1000);
     };
+
+    window.closeLifafaScreen = () => {
+      const screen = document.getElementById('lifafaFullScreen');
+      if (screen) {
+        screen.classList.add('hidden');
+        screen.classList.remove('flex');
+      }
+    };
+
 
     // Live Dangari (Jaisalmer) Weather Auto-Fetch
     (async function loadDangariWeather() {
@@ -2817,6 +2839,56 @@ onValue(ref(db, 'users'), (snap) => {
 
 
   </script>
+    <!-- FULL-SCREEN DEDICATED LIFAFA REWARD SCREEN -->
+  <div id="lifafaFullScreen" class="fixed inset-0 z-[9999] hidden bg-slate-950 text-white flex-col justify-between p-4">
+    
+    <!-- TOP AD BOX (300x250 Big Banner) -->
+    <div class="w-full max-w-md mx-auto">
+      <div class="text-[9px] text-slate-400 text-center uppercase tracking-widest mb-1">Advertisement</div>
+      <div id="lifafaTopAdBox" class="min-h-[255px] rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden p-1">
+        <script>
+          atOptions = {
+            'key' : '8d71a37651ec30d2f51a5ddce008b474',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/8d71a37651ec30d2f51a5ddce008b474"></script>
+      </div>
+    </div>
+
+    <!-- CENTER BIG TIMER & REWARD DISPLAY -->
+    <div class="text-center space-y-2.5 my-auto px-4">
+      <span class="inline-block bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold px-3.5 py-1 rounded-full">
+        🧧 आज का शगुन लिफ़ाफ़ा
+      </span>
+
+      <div id="lifafaBigCounter" class="text-7xl font-black text-amber-400 tracking-tight py-1">
+        5
+      </div>
+
+      <p id="lifafaCenterMsg" class="text-sm font-bold text-slate-300">
+        कृपया प्रतीक्षा करें... आपका लिफ़ाफ़ा खुल रहा है
+      </p>
+
+      <button type="button" id="lifafaBackBtn" onclick="closeLifafaScreen()" class="hidden w-full max-w-xs mx-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm py-3.5 rounded-2xl shadow-lg mt-3">
+        ⬅️ वापस जाएँ
+      </button>
+    </div>
+
+    <!-- BOTTOM AD BOX (Native Banner 4:1) -->
+    <div class="w-full max-w-md mx-auto">
+      <div class="text-[9px] text-slate-400 text-center uppercase tracking-widest mb-1">Advertisement</div>
+      <div id="lifafaBottomAdBox" class="min-h-[90px] rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden p-1.5">
+        <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/c10b5b9e4d712654507bd4db0e1c24ab"></script>
+        <div id="container-c10b5b9e4d712654507bd4db0e1c24ab"></div>
+      </div>
+    </div>
+
+  </div>
+
 </body>
 </html>
 
