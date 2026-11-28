@@ -1656,14 +1656,29 @@ onValue(ref(db, 'users'), (snap) => {
       else await set(likeRef, true);
     };
 
-    window.sharePostText = (name, text) => {
-      const msg = `${name} (Apna Dangari): "${text}" — https://apnadangari.github.io/portal/`;
-      if (navigator.share) navigator.share({ text: msg }).catch(() => {});
-      else {
-        navigator.clipboard?.writeText(msg);
-        toast('📋 पोस्ट लिंक Copy हो गया!');
+        window.sharePostText = (name, text) => {
+      const cleanText = (text || '').trim();
+      const teaser = cleanText.length > 135
+        ? cleanText.slice(0, 135).trim() + '...'
+        : (cleanText || 'डांगरी गांव की आज की बड़ी खबर और ताज़ा अपडेट...');
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const waMessage =
+        `📰 *डांगरी न्यूज़ अपडेट*\n\n` +
+        `"${teaser}"\n\n` +
+        `👇 *पूरी खबर और फोटो देखने के लिए नीचे लिंक खोलें:*\n` +
+        `${baseUrl}`;
+
+      if (navigator.share) {
+        navigator.share({
+          title: 'अपना डांगरी - ताज़ा खबर',
+          text: waMessage
+        }).catch(() => {});
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(waMessage)}`, '_blank');
       }
     };
+
 
     window.setFeedFilter = (filter, btn) => {
       currentFeedFilter = filter;
