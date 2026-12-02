@@ -738,6 +738,13 @@
             <img id="admShaanPreview" src="" class="hidden w-20 h-24 rounded-xl object-cover mx-auto border-2 border-amber-400" />
             <button type="button" onclick="publishShaanSpotlight()" class="w-full bg-emerald-800 text-white font-bold text-xs py-2.5 rounded-xl shadow">👑 डांगरी की शान Publish करें</button>
           </div>
+          <!-- 📩 गाँव वालों के भेजे गए 'शान' सुझाव -->
+          <div class="space-y-2 p-3 rounded-2xl bg-amber-50/70 border border-amber-200">
+            <h3 class="font-bold text-xs text-amber-950">📩 गाँव वालों के भेजे गए 'शान' सुझाव</h3>
+            <div id="adminShaanSuggestions" class="space-y-1.5 text-xs text-slate-700">
+              <p class="text-slate-400">अभी कोई नया सुझाव नहीं है।</p>
+            </div>
+          </div>
 
         </div>
       </div>
@@ -2976,13 +2983,51 @@ onValue(ref(db, 'users'), (snap) => {
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
-    window.sendShaanNomination = () => {
-      const val = document.getElementById('nomineeNameInput')?.value.trim();
-      if (!val) return toast('कृपया पहले किसी व्यक्ति का नाम लिखें!');
-      const myPhone = "918000581462"; // ⚠️ यहाँ अपना WhatsApp नंबर डालें
-      const msg = `राम-राम सा! मैं 'अपना डांगरी' पोर्टल के *"डांगरी की शान"* मंच के लिए यह नाम सुझाना चाहता हूँ:\n\n👤 नाम व खास बात: ${val}`;
-      window.open(`https://api.whatsapp.com/send?phone=${myPhone}&text=${encodeURIComponent(msg)}`, '_blank');
-      document.getElementById('nomineeNameInput').value = '';
+        window.sendShaanNomination = async () => {
+          if (!currentUser) return openAuthModal('login');
+          
+      const inp = document.getElementById('nomineeNameInput');
+      const val = inp?.value.trim();
+      if (!val || val.length < 3) return toast('कृपया पहले व्यक्ति का नाम और खास बात लिखें!');
+
+      try {
+        await push(ref(db, 'shaanSuggestions'), {
+          text: val,
+          by: currentUser ? currentUser.uid : 'guest',
+          at: Date.now()
+        });
+        inp.value = '';
+        toast('✅ आपका सुझाव Admin को मिल गया है! धन्यवाद 🙏');
+
+        setTimeout(() => {
+          if (confirm("📢 अगले विजेता की घोषणा सबसे पहले देखने के लिए हमारे 'Ground Report: Dangari' WhatsApp Channel से जुड़ें?")) {
+            window.open("https://whatsapp.com/channel/0029Vb8lhy3CcW4tcuWYsu3d", "_blank");
+          }
+        }, 700);
+      } catch (e) {
+        toast('Error: ' + e.message);
+      }
+    };
+
+    // Admin Desk mein gaon walon ke bheje 'Shaan' sujhav dikhayein
+    onValue(ref(db, 'shaanSuggestions'), (snap) => {
+      const box = document.getElementById('adminShaanSuggestions');
+      if (!box) return;
+      const items = [];
+      snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+      items.reverse();
+      box.innerHTML = items.length ? items.map(s => `
+        <div class="p-2 rounded-xl bg-white border border-amber-200 flex justify-between items-center gap-2">
+          <span>👤 ${String(s.text || '').replace(/</g, '&lt;')}</span>
+          ${isAdmin ? `<button type="button" onclick="deleteShaanSuggestion('${s.id}')" class="text-rose-600 font-bold text-[10px] shrink-0">🗑️</button>` : ''}
+        </div>
+      `).join('') : '<p class="text-slate-400">अभी कोई नया सुझाव नहीं है।</p>';
+    });
+
+    window.deleteShaanSuggestion = async (id) => {
+      if (!isAdmin) return;
+      await set(ref(db, `shaanSuggestions/${id}`), null);
+      toast('🗑️ सुझाव हटा दिया गया');
     };
 
     
