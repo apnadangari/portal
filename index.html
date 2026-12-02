@@ -265,10 +265,26 @@
         <p class="text-xs text-emerald-100/90 mt-1">मेहनती किसानों, होनहार छात्रों, ईमानदार दुकानदारों और गाँव के सच्चे सेवकों को समर्पित मंच।</p>
       </div>
 
-            <!-- इस सप्ताह की मुख्य शान (AESTHETIC ROYAL POSTER CARD) -->
-      <div class="relative rounded-[28px] overflow-hidden bg-gradient-to-b from-emerald-950 via-[#042f24] to-slate-950 border-2 border-amber-400/80 shadow-[0_14px_34px_rgba(6,95,70,0.35)]">
+                  <!-- 1. LOADING SKELETON (Jab tak Firebase se data load ho rha hai) -->
+      <div id="shaanLoadingBox" class="rounded-[28px] bg-gradient-to-b from-emerald-950 to-slate-950 border-2 border-amber-400/50 p-4 space-y-4 animate-pulse shadow-lg">
+        <div class="flex justify-between items-center">
+          <div class="h-6 w-36 bg-emerald-800/70 rounded-full"></div>
+          <div class="h-6 w-24 bg-emerald-800/70 rounded-full"></div>
+        </div>
+        <div class="h-72 w-full rounded-2xl bg-emerald-900/60 flex flex-col items-center justify-center gap-2 border border-amber-400/20">
+          <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+          <span class="text-xs font-bold text-amber-200 tracking-wide">👑 डांगरी की शान लोड हो रही है...</span>
+        </div>
+        <div class="h-16 w-full rounded-2xl bg-white/10"></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="h-11 rounded-2xl bg-amber-400/30"></div>
+          <div class="h-11 rounded-2xl bg-emerald-700/40"></div>
+        </div>
+      </div>
+
+      <!-- 2. इस सप्ताह की मुख्य शान (ASLI POSTER - Shuru me hidden rahega) -->
+      <div id="shaanMainCard" class="hidden relative rounded-[28px] overflow-hidden bg-gradient-to-b from-emerald-950 via-[#042f24] to-slate-950 border-2 border-amber-400/80 shadow-[0_14px_34px_rgba(6,95,70,0.35)]">
         
-        <!-- Top Aesthetic Header Strip -->
         <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2 relative z-20">
           <span class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-3 py-1 rounded-full shadow">
             <span>👑</span><span>डांगरी की शान • सम्मान पत्र</span>
@@ -278,32 +294,43 @@
           </span>
         </div>
 
-        <!-- Aesthetic Portrait Poster Frame -->
         <div class="px-3.5">
           <div class="relative h-72 w-full rounded-2xl overflow-hidden border border-amber-300/50 shadow-inner bg-emerald-900">
-            <!-- Main Realistic Photo -->
-            <img id="shaanMainImg" src="banner.jpg" onerror="this.src='https://ui-avatars.com/api/?name=Shaan&background=065f46&color=fff&size=512'" class="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105" />
-            
-            <!-- Subtle Golden Vignette & Cinematic Bottom Fade -->
+            <img id="shaanMainImg" src="" onerror="this.src='https://ui-avatars.com/api/?name=Shaan&background=065f46&color=fff&size=512'" class="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent"></div>
             <div class="absolute inset-0 ring-1 ring-inset ring-amber-300/30 rounded-2xl pointer-events-none"></div>
 
-            <!-- Top-Right Verified Seal -->
             <div class="absolute top-3 right-3 bg-emerald-950/80 backdrop-blur-md border border-amber-400/50 text-amber-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
               <span>🏅</span><span>गौरव सम्मान</span>
             </div>
 
-            <!-- Bottom Name & Village Overlay Inside Poster -->
             <div class="absolute bottom-0 inset-x-0 p-4 text-left">
               <div class="inline-block text-[10px] font-bold tracking-wider uppercase text-amber-300 mb-0.5">
                 ✨ ग्राम गौरव • डांगरी, जैसलमेर
               </div>
-              <h3 id="shaanMainName" class="font-black text-2xl text-white leading-tight drop-shadow-md">
-                श्री रामलाल जी (उदाहरण)
-              </h3>
+              <h3 id="shaanMainName" class="font-black text-2xl text-white leading-tight drop-shadow-md"></h3>
             </div>
           </div>
         </div>
+
+        <div class="p-4 pt-3 space-y-3.5">
+          <div class="relative bg-white/10 backdrop-blur-md border border-amber-300/25 rounded-2xl p-3.5">
+            <span class="absolute -top-2.5 left-3.5 bg-emerald-950 text-amber-400 text-xs px-1.5 font-black">❝</span>
+            <p id="shaanMainStory" class="text-xs leading-relaxed text-emerald-50/95 font-medium"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="sammanMainBtn" onclick="giveShaanSamman()" class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-105 active:scale-95 text-slate-950 font-black text-xs py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 transition">
+              <span>🙏</span><span id="sammanBtnTxt">सम्मान दें</span>
+            </button>
+            <button type="button" onclick="shareShaanCard()" class="bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white border border-emerald-400/40 font-extrabold text-xs py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 transition">
+              <span>📲</span><span>पूरे गाँव को दिखाएं</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
 
         <!-- Story & Action Section Below Poster -->
         <div class="p-4 pt-3 space-y-3.5">
@@ -2883,8 +2910,11 @@ onValue(ref(db, 'users'), (snap) => {
       }
     };
 
-    onValue(ref(db, 'shaan/current'), (snap) => {
+            onValue(ref(db, 'shaan/current'), (snap) => {
+      document.getElementById('shaanLoadingBox')?.classList.add('hidden');
+      document.getElementById('shaanMainCard')?.classList.remove('hidden');
       if (!snap.exists()) return;
+
       const d = snap.val();
       activeShaanId = d.id || 'default_shaan';
       if (document.getElementById('shaanMainName')) document.getElementById('shaanMainName').textContent = d.name;
@@ -2906,6 +2936,7 @@ onValue(ref(db, 'users'), (snap) => {
         }
       }
     });
+    
 
     onValue(ref(db, 'shaan/history'), (snap) => {
       const box = document.getElementById('shaanHistoryList');
