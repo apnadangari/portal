@@ -252,96 +252,95 @@
     </section>
 
 
-        <!-- 2. WHATSAPP-STYLE VILLAGE SEVA & BAZAAR GROUP -->
-               <section id="page-seva" class="page min-h-[calc(100vh-115px)] -mx-3 px-3 pt-2 pb-24 bg-gradient-to-b from-slate-50 via-amber-50/30 to-emerald-50/40 space-y-4">
+              <!-- 2. डांगरी की शान (DANGARI KI SHAAN - SAMMAN MANCH) -->
+    <section id="page-shaan" class="page space-y-4 pb-20">
       
-      <!-- 1. DAILY SHAGUN LIFAFA -->
-      <div class="rounded-3xl bg-gradient-to-r from-orange-600 via-amber-500 to-yellow-500 text-white p-5 shadow-lg space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="bg-black/25 text-[10px] font-extrabold px-3 py-1 rounded-full">🎁 DAILY SHAGUN LIFAFA</span>
-          <span id="lifafaStatusTag" class="text-[11px] font-bold bg-white/25 px-2.5 py-0.5 rounded-full">Ready • 24h</span>
+      <!-- Top Royal Banner -->
+      <div class="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white p-5 shadow-lg border border-amber-400/40 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <span class="bg-amber-400/20 text-amber-300 border border-amber-300/30 text-[10px] font-extrabold px-3 py-1 rounded-full">👑 डांगरी की शान • सम्मान मंच</span>
+          <span class="text-[11px] font-bold text-emerald-200">📍 अपना डांगरी</span>
         </div>
-        <h2 class="font-black text-lg leading-tight">आज का शगुन लिफ़ाफ़ा खोलें और मुफ़्त Coins पाएँ!</h2>
-        <p class="text-xs text-amber-50">रोज़ 1 बार मुफ़्त बोनस • सीधे आपके वॉलेट में जुड़ेगा</p>
-        <button type="button" id="openLifafaBtn" onclick="startDailyLifafa()" class="w-full mt-1 bg-slate-950 text-amber-300 active:scale-95 font-extrabold text-xs py-3.5 rounded-2xl shadow-md">
-          🧧 लिफ़ाफ़ा खोलें (2 से 8 Coins जीतें)
-        </button>
+        <h2 class="font-extrabold text-xl leading-snug text-white">डांगरी की शान (गाँव के हीरे)</h2>
+        <p class="text-xs text-emerald-100/90 mt-1">मेहनती किसानों, होनहार छात्रों, ईमानदार दुकानदारों और गाँव के सच्चे सेवकों को समर्पित मंच।</p>
       </div>
 
-      <!-- 2. LIVE THAR MANDI BHAV & DANGARI WEATHER -->
-      <div class="rounded-3xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
+      <!-- इस सप्ताह की मुख्य शान (Main Spotlight Card) -->
+      <div class="surface bg-white rounded-3xl border-2 border-amber-400 p-4 shadow-md space-y-3.5">
+        <div class="flex items-center justify-between border-b border-dashed border-slate-200 pb-2.5">
+          <span class="bg-amber-100 text-amber-950 text-[11px] font-extrabold px-3 py-1 rounded-full">👑 इस सप्ताह की मुख्य शान</span>
+          <span id="shaanMainCat" class="bg-emerald-50 text-emerald-800 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-200">🌾 अन्नदाता सम्मान</span>
+        </div>
+
+        <div class="flex items-center gap-3.5">
+          <img id="shaanMainImg" src="banner.jpg" onerror="this.src='https://ui-avatars.com/api/?name=Shaan&background=065f46&color=fff'" class="w-20 h-20 rounded-full object-cover border-3 border-amber-400 shadow shrink-0" />
           <div>
-            <h3 class="font-extrabold text-sm text-slate-900">🌾 थार मंडी भाव व लाइव मौसम</h3>
-            <p id="mandiUpdateDate" class="text-[10px] text-slate-500">जैसलमेर • पोकरण • जोधपुर मंडी</p>
+            <h3 id="shaanMainName" class="font-extrabold text-lg text-slate-900 dark:text-white leading-tight">श्री रामलाल जी (उदाहरण)</h3>
+            <p class="text-xs text-emerald-700 font-bold mt-0.5">📍 डांगरी, जैसलमेर</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">✨ गाँव का गौरव व प्रेरणास्रोत</p>
           </div>
-          <span id="dangariWeatherBadge" class="bg-sky-100 text-sky-900 text-[11px] font-extrabold px-3 py-1 rounded-full">☀️ लोड हो रहा है...</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/70">
-            <div class="text-[10px] text-amber-800 font-bold">जीरा (Jeera)</div>
-            <div class="font-black text-slate-900 text-base mt-0.5">₹24,800 <span class="text-[10px] font-normal text-slate-500">/क्विं.</span></div>
+        <p id="shaanMainStory" class="text-xs leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-100">
+          कम पानी और जैविक खाद का उपयोग करके अपने खेत में शानदार पैदावार हासिल की और गाँव के अन्य किसानों को भी नई तकनीक सिखाई। पूरा डांगरी गाँव इनकी मेहनत को सलाम करता है!
+        </p>
+
+        <!-- Action Buttons: Samman & WhatsApp Share -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="sammanMainBtn" onclick="giveShaanSamman()" class="bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs py-3 rounded-2xl shadow flex items-center justify-center gap-1.5 transition">
+            <span>🙏</span><span id="sammanBtnTxt">सम्मान दें (51)</span>
+          </button>
+          <button type="button" onclick="shareShaanCard()" class="bg-[#00a884] hover:bg-[#008f6f] active:scale-95 text-white font-extrabold text-xs py-3 rounded-2xl shadow flex items-center justify-center gap-1.5 transition">
+            <span>📲</span><span>पूरे गाँव को दिखाएं</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- गाँव की सम्मान दीवार (Hall of Fame) -->
+      <div class="surface bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">🏆 गाँव की सम्मान दीवार</h3>
+          <span class="text-[10px] font-bold text-slate-500">यादगार नाम</span>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-emerald-800 text-amber-300 font-extrabold flex items-center justify-center text-base shrink-0">🎓</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-slate-900 truncate">सुनीता कंवर</span>
+                <span class="bg-amber-100 text-amber-900 text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0">गाँव का नाम रोशन</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-0.5">बोर्ड परीक्षा में 92% अंक लाकर पूरे डांगरी गाँव और परिवार का नाम रोशन किया।</p>
+            </div>
           </div>
-          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/70">
-            <div class="text-[10px] text-amber-800 font-bold">इसबगोल (Isabgol)</div>
-            <div class="font-black text-slate-900 text-base mt-0.5">₹13,450 <span class="text-[10px] font-normal text-slate-500">/क्विं.</span></div>
-          </div>
-          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/70">
-            <div class="text-[10px] text-emerald-800 font-bold">ग्वार (Guar)</div>
-            <div class="font-black text-slate-900 text-base mt-0.5">₹5,320 <span class="text-[10px] font-normal text-slate-500">/क्विं.</span></div>
-          </div>
-          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/70">
-            <div class="text-[10px] text-emerald-800 font-bold">बाजरा / सरसों</div>
-            <div class="font-black text-slate-900 text-sm mt-1">₹2,450 / ₹5,680</div>
+
+          <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-amber-600 text-white font-extrabold flex items-center justify-center text-base shrink-0">🤝</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-slate-900 truncate">गौशाला सेवा मंडल</span>
+                <span class="bg-emerald-100 text-emerald-900 text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0">सच्चे सेवक</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-0.5">गर्मी के मौसम में बेजुबान पशुओं के लिए रोज़ाना चारे और पानी की निस्वार्थ व्यवस्था।</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 3. EMERGENCY & PUBLIC SERVICES -->
-      <div class="rounded-3xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-sm text-slate-900">📞 डांगरी आपातकालीन व ज़रूरी सेवाएँ</h3>
-          <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">24x7</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <a href="tel:108" class="p-3 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col justify-between gap-2">
-            <span class="text-xl">🚑</span>
-            <div>
-              <div class="font-extrabold text-rose-950">108 एम्बुलेंस</div>
-              <div class="text-[10px] text-rose-700">निःशुल्क मेडिकल मदद</div>
-            </div>
-          </a>
-
-          <a href="tel:112" class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-col justify-between gap-2">
-            <span class="text-xl">🚔</span>
-            <div>
-              <div class="font-extrabold text-indigo-950">112 पुलिस मदद</div>
-              <div class="text-[10px] text-indigo-700">आपातकालीन नियंत्रण कक्ष</div>
-            </div>
-          </a>
-
-          <a href="tel:18001806045" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col justify-between gap-2">
-            <span class="text-xl">⚡</span>
-            <div>
-              <div class="font-extrabold text-amber-950">बिजली शिकायत</div>
-              <div class="text-[10px] text-amber-700">JDVVNL टोल-फ्री</div>
-            </div>
-          </a>
-
-          <div onclick="toast('📢 अपनी सेवा या वाहन लिस्ट करने के लिए जल्द ही फॉर्म खुलेगा!')" class="p-3 rounded-2xl bg-emerald-50 border border-dashed border-emerald-400 flex flex-col justify-between gap-2 cursor-pointer">
-            <span class="text-xl">📢</span>
-            <div>
-              <div class="font-extrabold text-emerald-950">सेवा जोड़ें</div>
-              <div class="text-[10px] text-emerald-700">वाहन / व्यवसाय लिस्टिंग</div>
-            </div>
-          </div>
-        </div>
+      <!-- अगला नाम सुझाएं (Direct WhatsApp Nomination) -->
+      <div class="surface bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        <h3 class="font-extrabold text-sm text-emerald-900 dark:text-emerald-400">✍️ अगला नाम सुझाएं</h3>
+        <p class="text-[11px] text-slate-600 dark:text-slate-400">आपके हिसाब से अगली बार गाँव के किस किसान, छात्र, दुकानदार या समाज सेवक की फोटो यहाँ लगनी चाहिए?</p>
+        <input id="nomineeNameInput" type="text" placeholder="व्यक्ति का नाम और उनकी खास बात लिखें..." class="w-full p-3 rounded-2xl border border-slate-200 text-xs outline-none focus:border-emerald-700" />
+        <button type="button" onclick="sendShaanNomination()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs py-3 rounded-2xl shadow-sm">
+          📲 सीधे WhatsApp पर नाम भेजें
+        </button>
       </div>
 
     </section>
 
+        
 
            <!-- 3. PRO EARNING GAMES & WALLET HUB -->
     <section id="page-games" class="page space-y-4">
@@ -865,10 +864,11 @@
         <span class="mt-1">Gaon</span>
       </button>
 
-      <button type="button" onclick="go('community')" id="nav-community" class="nav-pill flex flex-col items-center justify-center py-2 rounded-2xl transition-all hover:bg-slate-100">
-        <span class="text-lg leading-none">💬</span>
-        <span class="mt-1">Seva</span>
+            <button type="button" onclick="go('shaan')" id="nav-shaan" class="nav-pill flex flex-col items-center justify-center py-2 rounded-2xl transition-all hover:bg-slate-100">
+        <span class="text-lg leading-none">👑</span>
+        <span class="mt-1">Shaan</span>
       </button>
+
 
       <button type="button" onclick="go('games')" id="nav-games" class="nav-pill flex flex-col items-center justify-center py-2 rounded-2xl transition-all bg-amber-100 text-amber-950 border border-amber-300 mx-0.5 shadow-sm">
         <span class="text-lg leading-none">🎮</span>
@@ -3032,7 +3032,60 @@ onValue(ref(db, 'users'), (snap) => {
     });
   }
 </script>
+<script>
+  
+<script>
+  let shaanCount = parseInt(localStorage.getItem('dangari_shaan_count')) || 51;
+  let shaanLiked = localStorage.getItem('dangari_shaan_liked') === 'true';
 
+  function updateShaanBtnUI() {
+    const btn = document.getElementById('sammanMainBtn');
+    const txt = document.getElementById('sammanBtnTxt');
+    if (!btn || !txt) return;
+    if (shaanLiked) {
+      btn.className = 'bg-amber-500 text-slate-950 font-extrabold text-xs py-3 rounded-2xl shadow flex items-center justify-center gap-1.5 border-2 border-emerald-900';
+      txt.textContent = `सम्मान दिया (${shaanCount})`;
+    } else {
+      txt.textContent = `सम्मान दें (${shaanCount})`;
+    }
+  }
+  updateShaanBtnUI();
+
+  window.giveShaanSamman = () => {
+    if (!shaanLiked) {
+      shaanCount++;
+      shaanLiked = true;
+      localStorage.setItem('dangari_shaan_count', shaanCount);
+      localStorage.setItem('dangari_shaan_liked', 'true');
+      updateShaanBtnUI();
+      if (typeof toast === 'function') toast('🙏 आपका सम्मान दर्ज हो गया!');
+    } else {
+      if (typeof toast === 'function') toast('राम-राम सा! आप पहले ही सम्मान दे चुके हैं।');
+    }
+  };
+
+  window.shareShaanCard = () => {
+    const name = document.getElementById('shaanMainName')?.innerText || 'डांगरी की शान';
+    const cat = document.getElementById('shaanMainCat')?.innerText || '';
+    const link = 'https://apnadangari.github.io/portal/';
+    const msg = `राम-राम सा! 🙏\n\nदेखो अपने *अपना डांगरी पोर्टल* पर आज *${name}* (${cat}) को *"डांगरी की शान"* सम्मान मिला है।\n\nआप भी इन्हें बधाई दें और पूरी कहानी यहाँ पढ़ें 👇\n${link}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+
+  window.sendShaanNomination = () => {
+    const val = document.getElementById('nomineeNameInput')?.value.trim();
+    if (!val) {
+      if (typeof toast === 'function') toast('कृपया पहले किसी व्यक्ति का नाम लिखें!');
+      return;
+    }
+    const myPhone = "919999999999"; // ⚠️ यहाँ अपना WhatsApp नंबर डालें
+    const msg = `राम-राम सा! मैं 'अपना डांगरी' पोर्टल के *"डांगरी की शान"* मंच के लिए यह नाम सुझाना चाहता हूँ:\n\n👤 नाम व खास बात: ${val}`;
+    window.open(`https://api.whatsapp.com/send?phone=${myPhone}&text=${encodeURIComponent(msg)}`, '_blank');
+    document.getElementById('nomineeNameInput').value = '';
+  };
+</script>
+
+  
 </body>
 </html>
 
