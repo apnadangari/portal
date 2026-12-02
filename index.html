@@ -10,9 +10,12 @@
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "90525f48-4a81-4d16-b7fd-605e190243e3",
+      serviceWorkerParam: { scope: "/portal/" },
+      serviceWorkerPath: "/portal/OneSignalSDKWorker.js",
     });
   });
 </script>
+
 
 <head>
 
