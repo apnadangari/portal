@@ -1,0 +1,21 @@
+{
+  "name": "अपना डांगरी - गांव की ताज़ा खबर",
+  "short_name": "Apna Dangari",
+  "start_url": "/portal/index.html",
+  "scope": "/portal/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
