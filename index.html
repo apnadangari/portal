@@ -2882,13 +2882,14 @@ onValue(ref(db, 'users'), (snap) => {
       style.textContent = `.page { display: none !important; } .page.active { display: block !important; }`;
       document.head.appendChild(style);
 
-      const map = { gaon: 'page-home', seva: 'page-seva', earn: 'page-games', rank: 'page-rank', profile: 'page-profile' };
+            const map = { gaon: 'page-home', shaan: 'page-shaan', earn: 'page-games', rank: 'page-rank', profile: 'page-profile' };
       document.querySelectorAll('nav button, footer button, .bottom-nav button').forEach(btn => {
         btn.addEventListener('click', () => {
           const txt = btn.textContent.toLowerCase();
           let targetId = null;
           if (txt.includes('gaon') || txt.includes('home')) targetId = map.gaon;
-          else if (txt.includes('seva') || txt.includes('mandi')) targetId = map.seva;
+          else if (txt.includes('shaan') || txt.includes('शान')) targetId = map.shaan;
+
           else if (txt.includes('earn')) targetId = map.earn;
           else if (txt.includes('rank')) targetId = map.rank;
           else if (txt.includes('profile')) targetId = map.profile;
@@ -3032,7 +3033,6 @@ onValue(ref(db, 'users'), (snap) => {
     });
   }
 </script>
-<script>
   
 <script>
   let shaanCount = parseInt(localStorage.getItem('dangari_shaan_count')) || 51;
