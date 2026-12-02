@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="hi">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#065f46">
+
 <head>
 
 
@@ -96,6 +99,13 @@
 
         <!-- 1. HOME PAGE (INSTAGRAM / SOCIAL FEED STYLE) -->
     <section id="page-home" class="page active space-y-3.5">
+<div id="pwaInstallBanner" class="hidden bg-emerald-900 text-white p-3 rounded-2xl flex items-center justify-between gap-2 shadow-sm">
+  <div class="text-xs">
+    <div class="font-bold">📲 अपना डांगरी App इंस्टॉल करें</div>
+    <div class="text-[11px] text-emerald-200">ताज़ा खबर व शगुन लिफ़ाफ़ा सबसे पहले पाएं</div>
+  </div>
+  <button type="button" id="pwaInstallBtn" class="bg-amber-400 text-slate-900 font-extrabold text-xs px-3.5 py-2 rounded-full shrink-0">Install</button>
+</div>
 
       <!-- Panoramic Village Cover + Overlapping Stories Row -->
       <div class="relative -mx-3 -mt-3">
@@ -2985,6 +2995,29 @@ onValue(ref(db, 'users'), (snap) => {
     </div>
 
   </div>
+<script>
+  let deferredPrompt;
+  const installBanner = document.getElementById('pwaInstallBanner');
+  const installBtn = document.getElementById('pwaInstallBtn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBanner) installBanner.classList.remove('hidden');
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted' && installBanner) {
+        installBanner.classList.add('hidden');
+      }
+      deferredPrompt = null;
+    });
+  }
+</script>
 
 </body>
 </html>
