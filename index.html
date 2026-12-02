@@ -336,7 +336,7 @@
           <span class="text-[10px] font-bold text-slate-500">यादगार नाम</span>
         </div>
 
-        <div class="space-y-2.5 text-xs">
+                <div id="shaanHistoryList" class="space-y-2.5 text-xs">
           <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-center gap-3">
             <div class="w-11 h-11 rounded-full bg-emerald-800 text-amber-300 font-extrabold flex items-center justify-center text-base shrink-0">🎓</div>
             <div class="min-w-0">
@@ -693,6 +693,25 @@
             <input id="admPollOpts" type="text" placeholder="विकल्प कॉमा से लिखें (उदा. सड़क, पानी, बिजली)" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs" />
             <button type="button" onclick="setAdminPoll()" class="bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-xl">नया Poll चालू करें</button>
           </div>
+                    <!-- 👑 डांगरी की शान (Shaan Spotlight) अपडेट करें -->
+          <div class="space-y-2 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+            <h3 class="font-bold text-xs text-emerald-950">👑 नई 'डांगरी की शान' पब्लिश करें</h3>
+            <input id="admShaanName" type="text" placeholder="व्यक्ति का पूरा नाम (उदा. श्री रामलाल जी)" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs" />
+            <select id="admShaanCat" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="🌾 अन्नदाता सम्मान">🌾 अन्नदाता सम्मान (किसान)</option>
+              <option value="🎓 गाँव का नाम रोशन">🎓 गाँव का नाम रोशन (पढ़ाई / खेल)</option>
+              <option value="🏪 भरोसेमंद दुकान">🏪 भरोसेमंद दुकान / व्यवसाय</option>
+              <option value="🤝 गाँव के सच्चे सेवक">🤝 गाँव के सच्चे सेवक (समाज सेवा)</option>
+            </select>
+            <textarea id="admShaanStory" rows="2" placeholder="3 लाइन में उनकी खास उपलब्धि लिखें..." class="w-full p-2.5 rounded-xl border border-slate-200 text-xs"></textarea>
+            <label class="block w-full p-2.5 rounded-xl border border-dashed border-emerald-500 bg-white text-center text-xs font-bold text-emerald-800 cursor-pointer">
+              📷 व्यक्ति की HD Portrait फोटो चुनें
+              <input id="admShaanFile" type="file" accept="image/*" onchange="previewAdmShaanPhoto(event)" class="hidden" />
+            </label>
+            <img id="admShaanPreview" src="" class="hidden w-20 h-24 rounded-xl object-cover mx-auto border-2 border-amber-400" />
+            <button type="button" onclick="publishShaanSpotlight()" class="w-full bg-emerald-800 text-white font-bold text-xs py-2.5 rounded-xl shadow">👑 डांगरी की शान Publish करें</button>
+          </div>
+
         </div>
       </div>
     </section>
@@ -2795,6 +2814,147 @@ onValue(ref(db, 'users'), (snap) => {
       document.getElementById('evDate').value = '';
       toast('✅ सुझाव Admin को भेज दिया गया');
     };
+
+    // ================= LIVE 'डांगरी की शान' (HD POSTER + FIREBASE SYNC) =================
+    let admShaanPhotoData = '';
+    let activeShaanId = 'default_shaan';
+
+    window.previewAdmShaanPhoto = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          // 600x750 HD Portrait Canvas ताकि बड़े पोस्टर में फोटो एकदम साफ़ दिखे
+          const canvas = document.createElement('canvas');
+          const targetW = 600, targetH = 750;
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+
+          const scale = Math.max(targetW / img.width, targetH / img.height);
+          const sw = targetW / scale;
+          const sh = targetH / scale;
+          const sx = (img.width - sw) / 2;
+          const sy = Math.max(0, (img.height - sh) * 0.2); // चेहरे को ऊपर से कटने से बचाएगा
+
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          admShaanPhotoData = canvas.toDataURL('image/jpeg', 0.82);
+          const prev = document.getElementById('admShaanPreview');
+          if (prev) { prev.src = admShaanPhotoData; prev.classList.remove('hidden'); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.publishShaanSpotlight = async () => {
+      if (!isAdmin) return toast('🔒 केवल Admin ही पब्लिश कर सकते हैं');
+      const name = document.getElementById('admShaanName').value.trim();
+      const cat = document.getElementById('admShaanCat').value;
+      const story = document.getElementById('admShaanStory').value.trim();
+      if (name.length < 2 || story.length < 5) return toast('सही नाम और कहानी लिखें');
+
+      try {
+        const curSnap = await get(ref(db, 'shaan/current'));
+        if (curSnap.exists() && curSnap.val().name) {
+          await push(ref(db, 'shaan/history'), curSnap.val());
+        }
+
+        const newId = 'shaan_' + Date.now();
+        await set(ref(db, 'shaan/current'), {
+          id: newId,
+          name,
+          cat,
+          story,
+          photo: admShaanPhotoData || 'banner.jpg',
+          sammanCount: 11,
+          updatedAt: Date.now()
+        });
+
+        document.getElementById('admShaanName').value = '';
+        document.getElementById('admShaanStory').value = '';
+        admShaanPhotoData = '';
+        document.getElementById('admShaanPreview')?.classList.add('hidden');
+        toast('👑 नई डांगरी की शान लाइव हो गई!');
+      } catch (e) {
+        toast('Error: ' + e.message);
+      }
+    };
+
+    onValue(ref(db, 'shaan/current'), (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.val();
+      activeShaanId = d.id || 'default_shaan';
+      if (document.getElementById('shaanMainName')) document.getElementById('shaanMainName').textContent = d.name;
+      if (document.getElementById('shaanMainCat')) document.getElementById('shaanMainCat').textContent = d.cat;
+      if (document.getElementById('shaanMainStory')) document.getElementById('shaanMainStory').textContent = d.story;
+      if (document.getElementById('shaanMainImg') && d.photo) document.getElementById('shaanMainImg').src = d.photo;
+
+      const count = d.sammanCount || 51;
+      const liked = localStorage.getItem('liked_' + activeShaanId) === 'true';
+      const btn = document.getElementById('sammanMainBtn');
+      const txt = document.getElementById('sammanBtnTxt');
+      if (btn && txt) {
+        if (liked) {
+          btn.className = 'bg-amber-300 text-slate-950 font-black text-xs py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 ring-2 ring-white';
+          txt.textContent = `सम्मान दिया (${count})`;
+        } else {
+          btn.className = 'bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-105 active:scale-95 text-slate-950 font-black text-xs py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 transition';
+          txt.textContent = `सम्मान दें (${count})`;
+        }
+      }
+    });
+
+    onValue(ref(db, 'shaan/history'), (snap) => {
+      const box = document.getElementById('shaanHistoryList');
+      if (!box || !snap.exists()) return;
+      const list = [];
+      snap.forEach(c => list.push(c.val()));
+      list.reverse();
+      box.innerHTML = list.map(item => `
+        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-center gap-3">
+          <img src="${item.photo || 'banner.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=S&background=065f46&color=fff'" class="w-12 h-14 rounded-xl object-cover object-top border-2 border-amber-400 shrink-0" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-slate-900 truncate">${item.name}</span>
+              <span class="bg-amber-100 text-amber-900 text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0">${item.cat}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-0.5 line-clamp-2">${item.story}</p>
+          </div>
+        </div>
+      `).join('');
+    });
+
+    window.giveShaanSamman = async () => {
+      if (localStorage.getItem('liked_' + activeShaanId) === 'true') {
+        return toast('राम-राम सा! आप पहले ही सम्मान दे चुके हैं।');
+      }
+      localStorage.setItem('liked_' + activeShaanId, 'true');
+      await runTransaction(ref(db, 'shaan/current/sammanCount'), (c) => (c || 51) + 1);
+      if (currentUser) await addPoints(3, 'गाँव की शान को सम्मान');
+      else toast('🙏 आपका सम्मान लाइव जुड़ गया!');
+    };
+
+    window.shareShaanCard = () => {
+      const name = document.getElementById('shaanMainName')?.innerText || 'डांगरी की शान';
+      const cat = document.getElementById('shaanMainCat')?.innerText || '';
+      const link = 'https://apnadangari.github.io/portal/';
+      const msg = `राम-राम सा! 🙏\n\nदेखो अपने *अपना डांगरी पोर्टल* पर आज *${name}* (${cat}) को *"डांगरी की शान"* सम्मान मिला है।\n\nआप भी इन्हें बधाई दें और पूरा सम्मान पत्र यहाँ देखें 👇\n${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.sendShaanNomination = () => {
+      const val = document.getElementById('nomineeNameInput')?.value.trim();
+      if (!val) return toast('कृपया पहले किसी व्यक्ति का नाम लिखें!');
+      const myPhone = "918000581462"; // ⚠️ यहाँ अपना WhatsApp नंबर डालें
+      const msg = `राम-राम सा! मैं 'अपना डांगरी' पोर्टल के *"डांगरी की शान"* मंच के लिए यह नाम सुझाना चाहता हूँ:\n\n👤 नाम व खास बात: ${val}`;
+      window.open(`https://api.whatsapp.com/send?phone=${myPhone}&text=${encodeURIComponent(msg)}`, '_blank');
+      document.getElementById('nomineeNameInput').value = '';
+    };
+
+    
     // LIVE SOCIAL PROOF TICKER ENGINE (MASKED VILLAGE MEMBERS)
     const dangriMembers = [
       "रही****खां", "ईशा****खां", "जस****ज", "रमे****सिंह", "प्रे****सिंह", "सद्द****सैन",
@@ -3068,56 +3228,7 @@ onValue(ref(db, 'users'), (snap) => {
 </script>
   
 <script>
-  let shaanCount = parseInt(localStorage.getItem('dangari_shaan_count')) || 51;
-  let shaanLiked = localStorage.getItem('dangari_shaan_liked') === 'true';
-
-  function updateShaanBtnUI() {
-    const btn = document.getElementById('sammanMainBtn');
-    const txt = document.getElementById('sammanBtnTxt');
-    if (!btn || !txt) return;
-    if (shaanLiked) {
-      btn.className = 'bg-amber-500 text-slate-950 font-extrabold text-xs py-3 rounded-2xl shadow flex items-center justify-center gap-1.5 border-2 border-emerald-900';
-      txt.textContent = `सम्मान दिया (${shaanCount})`;
-    } else {
-      txt.textContent = `सम्मान दें (${shaanCount})`;
-    }
-  }
-  updateShaanBtnUI();
-
-  window.giveShaanSamman = () => {
-    if (!shaanLiked) {
-      shaanCount++;
-      shaanLiked = true;
-      localStorage.setItem('dangari_shaan_count', shaanCount);
-      localStorage.setItem('dangari_shaan_liked', 'true');
-      updateShaanBtnUI();
-      if (typeof toast === 'function') toast('🙏 आपका सम्मान दर्ज हो गया!');
-    } else {
-      if (typeof toast === 'function') toast('राम-राम सा! आप पहले ही सम्मान दे चुके हैं।');
-    }
-  };
-
-  window.shareShaanCard = () => {
-    const name = document.getElementById('shaanMainName')?.innerText || 'डांगरी की शान';
-    const cat = document.getElementById('shaanMainCat')?.innerText || '';
-    const link = 'https://apnadangari.github.io/portal/';
-    const msg = `राम-राम सा! 🙏\n\nदेखो अपने *अपना डांगरी पोर्टल* पर आज *${name}* (${cat}) को *"डांगरी की शान"* सम्मान मिला है।\n\nआप भी इन्हें बधाई दें और पूरी कहानी यहाँ पढ़ें 👇\n${link}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-  };
-
-  window.sendShaanNomination = () => {
-    const val = document.getElementById('nomineeNameInput')?.value.trim();
-    if (!val) {
-      if (typeof toast === 'function') toast('कृपया पहले किसी व्यक्ति का नाम लिखें!');
-      return;
-    }
-    const myPhone = "919999999999"; // ⚠️ यहाँ अपना WhatsApp नंबर डालें
-    const msg = `राम-राम सा! मैं 'अपना डांगरी' पोर्टल के *"डांगरी की शान"* मंच के लिए यह नाम सुझाना चाहता हूँ:\n\n👤 नाम व खास बात: ${val}`;
-    window.open(`https://api.whatsapp.com/send?phone=${myPhone}&text=${encodeURIComponent(msg)}`, '_blank');
-    document.getElementById('nomineeNameInput').value = '';
-  };
-</script>
-
+  
   
 </body>
 </html>
