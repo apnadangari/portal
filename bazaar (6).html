@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#065f46" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Dangari Bazaar" />
+    <!-- OneSignal Web Push Notifications -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "90525f48-4a81-4d16-b7fd-605e190243e3",
+        serviceWorkerParam: { scope: "/portal/" },
+        serviceWorkerPath: "/portal/OneSignalSDKWorker.js",
+      });
+    });
+  </script>
+  <title>Dangari Bazaar • Live Stock</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0;
+      background: #0b0f13;
+      font-family: 'Plus Jakarta Sans', 'Hind', system-ui, sans-serif;
+    }
+    #appShell {
+      max-width: 440px; min-height: 100dvh; margin: 0 auto;
+      background: #f4f6f5; position: relative; padding-bottom: 84px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tap:active { transform: scale(0.95); transition: transform 0.1s ease; }
+    .screen { display: none; animation: fadeUp 0.18s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stylish Round Colourful Loader */
+    .color-spinner {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: conic-gradient(#10b981, #f59e0b, #3b82f6, #ec4899, #10b981);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 0);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 0);
+      animation: spin 0.9s linear infinite;
+    }
+    .mini-spinner {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: conic-gradient(#10b981, #f59e0b, #ec4899, #10b981);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(2,6,23,0.65); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.show { display: flex; }
+    .sheet-panel {
+      width: 100%; max-width: 440px; background: #fff;
+      border-radius: 26px 26px 0 0; padding: 14px 18px 26px;
+      max-height: 86dvh; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+<div id="appShell">
+
+  <!-- STYLISH COLOURFUL LOADER OVERLAY (Shows when offline or initial sync) -->
+  <div id="globalLoader" class="fixed inset-0 z-[200] bg-slate-950/75 backdrop-blur-sm hidden flex-col items-center justify-center p-6 text-center">
+    <div class="bg-white rounded-3xl p-6 shadow-2xl flex flex-col items-center gap-3 max-w-[260px] w-full">
+      <div class="color-spinner"></div>
+      <div id="loaderTitle" class="text-sm font-black text-slate-900">लोड हो रहा है...</div>
+      <div id="loaderSub" class="text-[11px] font-semibold text-slate-500">इंटरनेट चेक किया जा रहा है</div>
+    </div>
+  </div>
+
+  <!-- OFFLINE STATUS STRIP -->
+  <div id="offlineBar" class="hidden sticky top-0 z-50 bg-rose-600 text-white text-[11px] font-bold px-3 py-1.5 flex items-center justify-center gap-2">
+    <div class="mini-spinner"></div>
+    <span>इंटरनेट बंद है • लोकल सेव डेटा दिख रहा है</span>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-emerald-950 text-white px-4 py-3 shadow-md">
+    <div class="flex items-center justify-between gap-2">
+      <div onclick="switchScreen('customer')" class="cursor-pointer">
+        <div class="text-lg font-black tracking-tight leading-none flex items-center gap-1.5">
+          <span>🛒</span><span>DANGARI BAZAAR</span>
+        </div>
+        <div class="text-[10px] text-emerald-200 font-semibold mt-0.5 flex items-center gap-1.5">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="syncText">लाइव स्टॉक • सेल्फ पिकअप & ऑनलाइन</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSheet('mandiSheet')" title="मंडी भाव" class="bg-white/15 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center tap">🌾</button>
+        <button onclick="openSheet('helplineSheet')" title="हेल्पलाइन" class="bg-rose-600/90 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center tap">🚨</button>
+        <button onclick="switchScreen('shop')" id="roleShopBtn" class="bg-white/15 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-full tap">दुकानदार</button>
+        <button onclick="switchScreen('profile')" class="tap">
+          <img id="hdrAvatar" src="https://ui-avatars.com/api/?name=User&background=f59e0b&color=0f172a&bold=true" class="w-8 h-8 rounded-full object-cover border-2 border-amber-400" />
+        </button>
+      </div>
+    </div>
+
+    <!-- SMART SEARCH (Customer screen) -->
+    <div id="searchWrap" class="mt-3 relative">
+      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+      <input id="searchInput" oninput="renderCustomerSearch()" type="text" placeholder="क्या चाहिए? जैसे: Lifebuoy, आटा, चीनी, तेल..."
+        class="w-full bg-white text-slate-900 placeholder-slate-400 pl-9 pr-4 py-2.5 rounded-2xl text-xs font-semibold outline-none shadow-sm" />
+    </div>
+  </header>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-[150] bg-slate-950 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl hidden whitespace-nowrap"></div>
+
+  <!-- ================= SCREEN 1: CUSTOMER (BAZAAR) ================= -->
+  <main id="screen-customer" class="screen active p-3.5 space-y-3.5">
+
+    <!-- PWA INSTALL APP BANNER -->
+    <div id="pwaInstallBanner" class="hidden bg-gradient-to-r from-emerald-900 to-teal-800 text-white p-3 rounded-2xl flex items-center justify-between gap-2.5 shadow-sm border border-emerald-700">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-lg shrink-0">🛒</div>
+        <div class="min-w-0">
+          <div class="text-xs font-black truncate">Dangari Bazaar App इंस्टॉल करें</div>
+          <div class="text-[10px] text-emerald-200 truncate">होम स्क्रीन पर जोड़ें और 1-क्लिक में खोलें</div>
+        </div>
+      </div>
+      <button onclick="installWebApp()" class="bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl shrink-0 tap shadow">Install</button>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="flex gap-2 overflow-x-auto no-scrollbar text-xs font-bold">
+      <button onclick="setCat('All', this)" class="cat-pill shrink-0 bg-emerald-900 text-white px-3.5 py-1.5 rounded-full">सब सामान</button>
+      <button onclick="setCat('Kirana', this)" class="cat-pill shrink-0 bg-white border border-slate-200 text-slate-700 px-3.5 py-1.5 rounded-full">किराना</button>
+      <button onclick="setCat('Sabun', this)" class="cat-pill shrink-0 bg-white border border-slate-200 text-slate-700 px-3.5 py-1.5 rounded-full">साबुन & केयर</button>
+      <button onclick="setCat('Snacks', this)" class="cat-pill shrink-0 bg-white border border-slate-200 text-slate-700 px-3.5 py-1.5 rounded-full">बिस्कुट & स्नैक्स</button>
+      <button onclick="setCat('Tel', this)" class="cat-pill shrink-0 bg-white border border-slate-200 text-slate-700 px-3.5 py-1.5 rounded-full">तेल & मसाले</button>
+    </div>
+
+    <!-- Active Stock Checks -->
+    <div id="myChecksWrap" class="hidden space-y-2">
+      <div class="text-xs font-black text-slate-800 px-1 flex items-center justify-between">
+        <span>📡 आपके लाइव स्टॉक चेक</span>
+        <button onclick="clearOldChecks()" class="text-[10px] font-bold text-slate-400">हटाएं</button>
+      </div>
+      <div id="myChecksList" class="space-y-2"></div>
+    </div>
+
+    <div class="flex items-center justify-between px-1">
+      <h2 id="resultHeading" class="text-xs font-black text-slate-700">गाँव का पूरा स्टॉक</h2>
+      <span id="resultCount" class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">0 विकल्प</span>
+    </div>
+
+    <div id="productList" class="space-y-3"></div>
+  </main>
+
+  <!-- ================= SCREEN 2: PROFILE & MY ORDERS ================= -->
+  <main id="screen-profile" class="screen p-3.5 space-y-4">
+
+    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs text-center space-y-3 relative">
+      <!-- Top-Right Pencil Edit Icon (Shown when profile is saved) -->
+      <button id="profEditPencilBtn" onclick="toggleProfileEditMode(true)" title="प्रोफाइल अपडेट करें"
+        class="hidden absolute top-4 right-4 w-9 h-9 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 flex items-center justify-center text-sm shadow-xs border border-amber-300 tap">
+        ✏️
+      </button>
+
+      <label class="cursor-pointer inline-block relative tap">
+        <img id="profAvatar" src="https://ui-avatars.com/api/?name=User&background=065f46&color=fbbf24&size=192&bold=true" class="w-24 h-24 rounded-full object-cover border-4 border-emerald-800 shadow-md mx-auto" />
+        <span class="absolute bottom-0 right-0 bg-amber-400 text-slate-950 text-xs font-black w-8 h-8 rounded-full flex items-center justify-center border-2 border-white shadow">📷</span>
+        <input type="file" accept="image/*" onchange="handleProfilePhoto(event)" class="hidden" />
+      </label>
+
+      <!-- VIEW MODE (Saved Profile Card) -->
+      <div id="profViewBox" class="hidden space-y-2.5 pt-1">
+        <div>
+          <h2 id="profViewName" class="text-lg font-black text-slate-950"></h2>
+          <span class="inline-block text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full mt-0.5">✅ सेव की गई प्रोफाइल</span>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-left space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 font-bold">📱 मोबाइल:</span>
+            <span id="profViewPhone" class="font-black text-slate-900"></span>
+          </div>
+          <div class="flex items-start justify-between gap-2 pt-1.5 border-t border-slate-200/70">
+            <span class="text-slate-500 font-bold shrink-0">📍 पता:</span>
+            <span id="profViewAddress" class="font-semibold text-slate-800 text-right"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EDIT MODE (Form) -->
+      <div id="profEditBox" class="space-y-2.5 text-left pt-1">
+        <div class="text-center mb-1">
+          <h2 id="profNameHeading" class="text-base font-black text-slate-950">अपनी प्रोफाइल बनाएं</h2>
+          <p class="text-[11px] font-semibold text-slate-500">फोटो, नंबर और पता आपके फोन व सर्वर दोनों पर सुरक्षित रहेगा</p>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 pl-1">पूरा नाम</label>
+          <input id="profName" type="text" placeholder="जैसे: रमेश कुमार" class="w-full bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold outline-none focus:border-emerald-700" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 pl-1">मोबाइल नंबर</label>
+          <input id="profPhone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="w-full bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold outline-none focus:border-emerald-700" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 pl-1">डिलीवरी पता / मोहल्ला (गाँव)</label>
+          <textarea id="profAddress" rows="2" placeholder="जैसे: मेन बाज़ार, डांगरी, तहसील फतेहगढ़" class="w-full bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold outline-none resize-none focus:border-emerald-700"></textarea>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="profCancelEditBtn" type="button" onclick="toggleProfileEditMode(false)" class="hidden flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-3 rounded-2xl tap">रद्द करें</button>
+          <button type="button" onclick="askProfileConfirm()" class="flex-1 bg-emerald-900 text-white font-black text-xs py-3 rounded-2xl shadow tap">💾 प्रोफाइल सेव करें</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Orders History -->
+    <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-black text-slate-900">📦 मेरे ऑर्डर्स (Orders)</h3>
+        <span id="myOrdersCount" class="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <div id="myOrdersList" class="space-y-2 text-xs"></div>
+    </div>
+
+    <!-- Local Storage Info -->
+    <div class="bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between text-[11px]">
+      <div>
+        <div class="font-black text-amber-400">⚡ फास्ट कैश स्टोरेज चालू</div>
+        <div class="text-slate-300 text-[10px]">ऐप अपडेट होते ही आपके फोन में ऑटो-सिंक होता है</div>
+      </div>
+      <button onclick="forceSyncNow()" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-bold text-[10px] tap">सिंक करें</button>
+    </div>
+
+  </main>
+
+  <!-- ================= SCREEN 3: SHOPKEEPER ================= -->
+  <main id="screen-shop" class="screen p-3.5 space-y-4">
+
+    <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-bold text-emerald-700 uppercase">दुकानदार पैनल</div>
+          <h2 id="activeShopTitle" class="text-base font-black text-slate-950">Three Brothers General Shop</h2>
+        </div>
+        <select id="shopSelect" onchange="changeActiveShop(this.value)" class="bg-slate-100 text-[11px] font-bold px-2.5 py-1.5 rounded-xl outline-none"></select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="toggleShopFlag('isOpen')" class="p-3 rounded-2xl border text-left tap">
+          <div class="text-[10px] font-bold text-slate-500">दुकान स्टेटस</div>
+          <div id="toggleOpenTxt" class="text-xs font-black mt-0.5 text-emerald-800">🟢 खुली है</div>
+        </button>
+        <button onclick="toggleShopFlag('onlineOrder')" class="p-3 rounded-2xl border text-left tap">
+          <div class="text-[10px] font-bold text-slate-500">ऑनलाइन ऑर्डर</div>
+          <div id="toggleOnlineTxt" class="text-xs font-black mt-0.5 text-emerald-800">🟢 चालू (ON)</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-amber-50/70 rounded-3xl p-4 border border-amber-200 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-black text-amber-950">🔔 "क्या उपलब्ध है?" सवाल</h3>
+        <span id="pendingCheckBadge" class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <div id="shopCheckRequests" class="space-y-2 text-xs"></div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-black text-slate-900">📦 आए हुए ऑनलाइन ऑर्डर</h3>
+        <span id="pendingOrderBadge" class="bg-emerald-800 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <div id="shopOrdersList" class="space-y-2 text-xs"></div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
+      <h3 class="text-xs font-black text-slate-900">➕ नया आइटम / रेट जोड़ें</h3>
+      <input id="newProdName" type="text" placeholder="आइटम नाम (जैसे: Lifebuoy Total 10)" class="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs outline-none" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="newProdCat" class="bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs font-semibold outline-none">
+          <option value="Kirana">किराना</option>
+          <option value="Sabun">साबुन & केयर</option>
+          <option value="Snacks">बिस्कुट & स्नैक्स</option>
+          <option value="Tel">तेल & मसाले</option>
+        </select>
+        <input id="newProdPrice" type="number" placeholder="रेट (₹)" class="bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs outline-none" />
+      </div>
+      <button onclick="addProductToShop()" class="w-full bg-emerald-900 text-white font-bold text-xs py-3 rounded-xl tap">लिस्ट में जोड़ें</button>
+    </div>
+
+  </main>
+
+  <!-- ORDER BOTTOM SHEET -->
+  <div id="orderSheet" class="sheet-backdrop" onclick="closeOrderSheet()">
+    <div class="sheet-panel space-y-3" onclick="event.stopPropagation()">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-950">ऑर्डर कन्फर्म करें</h3>
+        <button onclick="closeOrderSheet()" class="text-slate-400 font-bold text-lg px-2">✕</button>
+      </div>
+      <div id="orderItemSummary" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs"></div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="modePickupBtn" onclick="setOrderMode('pickup')" class="p-2.5 rounded-xl border-2 border-emerald-800 bg-emerald-50 text-emerald-900 font-bold text-xs">🏃 खुद लेने आऊँगा</button>
+        <button type="button" id="modeDeliveryBtn" onclick="setOrderMode('delivery')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs">🛵 घर डिलीवरी</button>
+      </div>
+
+      <input id="ordName" type="text" placeholder="आपका नाम" class="w-full bg-slate-100 px-3.5 py-2.5 rounded-xl text-xs outline-none" />
+      <input id="ordPhone" type="tel" placeholder="मोबाइल नंबर (10 अंक)" class="w-full bg-slate-100 px-3.5 py-2.5 rounded-xl text-xs outline-none" />
+      <input id="ordAddr" type="text" placeholder="पता / मोहल्ला (डिलीवरी के लिए)" class="w-full bg-slate-100 px-3.5 py-2.5 rounded-xl text-xs outline-none" />
+      <div class="flex items-center justify-between bg-slate-100 px-3.5 py-2 rounded-xl text-xs">
+        <span class="font-bold">मात्रा (Quantity)</span>
+        <div class="flex items-center gap-3">
+          <button onclick="changeQty(-1)" class="w-7 h-7 rounded-full bg-white font-black shadow-xs">-</button>
+          <span id="ordQtyTxt" class="font-black text-sm">1</span>
+          <button onclick="changeQty(1)" class="w-7 h-7 rounded-full bg-white font-black shadow-xs">+</button>
+        </div>
+      </div>
+      <button onclick="submitOrder()" class="w-full bg-emerald-900 text-white font-black text-xs py-3.5 rounded-2xl shadow tap">✅ ऑर्डर भेजें</button>
+    </div>
+  </div>
+
+  <!-- NATIVE BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 max-w-[440px] mx-auto">
+    <div class="grid grid-cols-3 py-1.5 text-center">
+      <button onclick="switchScreen('customer')" id="nav-customer" class="nav-btn flex flex-col items-center gap-0.5 text-emerald-900">
+        <span class="text-xl leading-none">🛒</span>
+        <span class="text-[10px] font-black">बाज़ार</span>
+      </button>
+      <button onclick="switchScreen('shop')" id="nav-shop" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400">
+        <span class="text-xl leading-none">🏪</span>
+        <span class="text-[10px] font-bold">दुकानदार</span>
+      </button>
+      <button onclick="switchScreen('profile')" id="nav-profile" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400">
+        <span class="text-xl leading-none">👤</span>
+        <span class="text-[10px] font-bold">प्रोफाइल & ऑर्डर</span>
+      </button>
+    </div>
+  </nav>
+
+</div>
+
+<!-- FIREBASE + LOCAL STORAGE CACHE ENGINE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, push, update, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBhUXrPk0c1JQZ-21TVi40pGtiXjcTta7g",
+    authDomain: "apna-dangari.firebaseapp.com",
+    databaseURL: "https://apna-dangari-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "apna-dangari",
+    storageBucket: "apna-dangari.firebasestorage.app",
+    messagingSenderId: "849059950656",
+    appId: "1:849059950656:web:59301e627392e7aa50b63e"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Storage keys for zero-lag instant loading
+  const K = {
+    CID: 'dangari_cid',
+    SHOPS: 'dbz_cache_shops',
+    STOCK: 'dbz_cache_stock',
+    CHECKS: 'dbz_cache_checks',
+    ORDERS: 'dbz_cache_orders',
+    PROFILE: 'dbz_user_profile'
+  };
+
+  const readCache = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  };
+  const writeCache = (key, val) => {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  };
+
+  let myClientId = localStorage.getItem(K.CID);
+  if (!myClientId) {
+    myClientId = 'c_' + Date.now() + '_' + Math.floor(Math.random()*999);
+    localStorage.setItem(K.CID, myClientId);
+  }
+
+  // Load INSTANTLY from phone storage first (Zero lag!)
+  let shopsMap = readCache(K.SHOPS, {});
+  let stockMap = readCache(K.STOCK, {});
+  let checksMap = readCache(K.CHECKS, {});
+  let ordersMap = readCache(K.ORDERS, {});
+  let userProfile = readCache(K.PROFILE, { name: '', phone: '', address: '', photo: '' });
+
+  let activeCat = 'All', activeShopId = 'three_brothers';
+  let pendingOrderCtx = null, orderMode = 'pickup', orderQty = 1;
+
+  window.toast = (msg) => {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
+  };
+
+  const showLoader = (show, title = 'लोड हो रहा है...', sub = 'कृपया प्रतीक्षा करें') => {
+    const el = document.getElementById('globalLoader');
+    document.getElementById('loaderTitle').textContent = title;
+    document.getElementById('loaderSub').textContent = sub;
+    el.classList.toggle('hidden', !show);
+    el.classList.toggle('flex', show);
+  };
+
+  // Network / Offline Detection
+  function updateNetworkUI() {
+    const online = navigator.onLine;
+    document.getElementById('offlineBar').classList.toggle('hidden', online);
+    document.getElementById('syncDot').className = online ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping';
+    document.getElementById('syncText').textContent = online ? 'लाइव सिंक चालू है' : 'ऑफलाइन (सेव डेटा)';
+    if (!online && !Object.keys(stockMap).length) {
+      showLoader(true, 'इंटरनेट कनेक्शन नहीं है', 'नेट आते ही लाइव डेटा लोड होगा...');
+    } else if (online) {
+      showLoader(false);
+    }
+  }
+  window.addEventListener('online', updateNetworkUI);
+  window.addEventListener('offline', updateNetworkUI);
+  updateNetworkUI();
+
+  // Render cached UI immediately before Firebase responds
+  applyProfileToUI();
+  renderShopSelect();
+  renderCustomerSearch();
+  renderMyChecks();
+  renderMyOrders();
+  renderShopPanel();
+
+  if (!Object.keys(stockMap).length && navigator.onLine) {
+    showLoader(true, 'गाँव का स्टॉक लोड हो रहा है...', 'पहली बार थोड़ा समय लग सकता है');
+  }
+
+  // Screen Navigation
+  window.switchScreen = (name) => {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name)?.classList.add('active');
+    document.getElementById('searchWrap').style.display = name === 'customer' ? 'block' : 'none';
+    document.querySelectorAll('.nav-btn').forEach(b => b.className = 'nav-btn flex flex-col items-center gap-0.5 text-slate-400');
+    const nb = document.getElementById('nav-' + name);
+    if (nb) nb.className = 'nav-btn flex flex-col items-center gap-0.5 text-emerald-900 font-black';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.setCat = (cat, btn) => {
+    activeCat = cat;
+    document.querySelectorAll('.cat-pill').forEach(b => b.className = 'cat-pill shrink-0 bg-white border border-slate-200 text-slate-700 px-3.5 py-1.5 rounded-full');
+    btn.className = 'cat-pill shrink-0 bg-emerald-900 text-white px-3.5 py-1.5 rounded-full';
+    renderCustomerSearch();
+  };
+
+  // Seed defaults if empty
+  async function seedIfEmpty() {
+    if (!navigator.onLine) return;
+    try {
+      const s = await get(ref(db, 'bazaar/shops'));
+      if (!s.exists()) {
+        await set(ref(db, 'bazaar/shops'), {
+          three_brothers: { name: 'Three Brothers General Shop', area: 'मेन बाज़ार, डांगरी', phone: '9999999999', isOpen: true, onlineOrder: true },
+          dangari_kirana: { name: 'श्री राम किराना स्टोर', area: 'पंचायत चौक, डांगरी', phone: '8888888888', isOpen: true, onlineOrder: false }
+        });
+        await set(ref(db, 'bazaar/stock'), {
+          three_brothers: {
+            p1: { name: 'Lifebuoy Soap (100g)', cat: 'Sabun', price: 10 },
+            p2: { name: 'Parle-G Biscuit (100g)', cat: 'Snacks', price: 10 },
+            p3: { name: 'Ashirvaad Atta (10kg)', cat: 'Kirana', price: 430 },
+            p4: { name: 'Fortune Mustard Oil (1L)', cat: 'Tel', price: 155 }
+          },
+          dangari_kirana: {
+            p1: { name: 'Lifebuoy Soap (100g)', cat: 'Sabun', price: 11 },
+            p2: { name: 'Parle-G Biscuit (100g)', cat: 'Snacks', price: 10 },
+            p5: { name: 'Tata Salt (1kg)', cat: 'Kirana', price: 28 }
+          }
+        });
+      }
+    } catch {}
+  }
+  seedIfEmpty();
+
+  // REALTIME LISTENERS -> AUTO-UPDATE PHONE STORAGE ON EVERY CHANGE!
+  onValue(ref(db, 'bazaar/shops'), s => {
+    shopsMap = s.val() || {};
+    writeCache(K.SHOPS, shopsMap);
+    renderShopSelect(); renderShopPanel(); renderCustomerSearch();
+  });
+  onValue(ref(db, 'bazaar/stock'), s => {
+    stockMap = s.val() || {};
+    writeCache(K.STOCK, stockMap);
+    showLoader(false);
+    renderCustomerSearch();
+  });
+  onValue(ref(db, 'bazaar/checks'), s => {
+    checksMap = s.val() || {};
+    writeCache(K.CHECKS, checksMap);
+    renderMyChecks(); renderShopPanel();
+  });
+  onValue(ref(db, 'bazaar/orders'), s => {
+    ordersMap = s.val() || {};
+    writeCache(K.ORDERS, ordersMap);
+    renderMyOrders(); renderShopPanel();
+  });
+  onValue(ref(db, `bazaar/profiles/${myClientId}`), s => {
+    if (s.exists()) {
+      userProfile = { ...userProfile, ...s.val() };
+      writeCache(K.PROFILE, userProfile);
+      applyProfileToUI();
+    }
+  });
+
+  window.forceSyncNow = () => {
+    if (!navigator.onLine) {
+      showLoader(true, 'इंटरनेट बंद है', 'कृपया अपना मोबाइल डेटा या Wi-Fi चालू करें');
+      setTimeout(() => showLoader(false), 2200);
+      return;
+    }
+    showLoader(true, 'ताज़ा डेटा सिंक हो रहा है...', 'कृपया 1 सेकंड रुकें');
+    setTimeout(() => { showLoader(false); toast('✅ फोन स्टोरेज अपडेट हो गया!'); }, 700);
+  };
+
+  // PROFILE FUNCTIONS (View Card + Pencil Edit + Confirm Modal)
+  let pendingPhotoDataUrl = null;
+
+  function hasSavedProfile() {
+    return Boolean(userProfile && userProfile.name && userProfile.name.trim().length > 0);
+  }
+
+  window.toggleProfileEditMode = (editing) => {
+    document.getElementById('profEditBox').classList.toggle('hidden', !editing);
+    document.getElementById('profViewBox').classList.toggle('hidden', editing);
+    document.getElementById('profEditPencilBtn').classList.toggle('hidden', editing || !hasSavedProfile());
+    document.getElementById('profCancelEditBtn').classList.toggle('hidden', !hasSavedProfile());
+    if (editing) {
+      document.getElementById('profName').value = userProfile.name || '';
+      document.getElementById('profPhone').value = userProfile.phone || '';
+      document.getElementById('profAddress').value = userProfile.address || '';
+    }
+  };
+
+  function applyProfileToUI() {
+    const fallbackAv = `https://ui-avatars.com/api/?name=${encodeURIComponent(userProfile.name || 'User')}&background=065f46&color=fbbf24&size=192&bold=true`;
+    const av = userProfile.photo || fallbackAv;
+    document.getElementById('hdrAvatar').src = av;
+    document.getElementById('profAvatar').src = av;
+    document.getElementById('profViewName').textContent = userProfile.name || '';
+    document.getElementById('profViewPhone').textContent = userProfile.phone || 'नहीं जोड़ा गया';
+    document.getElementById('profViewAddress').textContent = userProfile.address || 'नहीं जोड़ा गया';
+
+    if (hasSavedProfile()) {
+      toggleProfileEditMode(false);
+    } else {
+      toggleProfileEditMode(true);
+    }
+  }
+
+  window.handleProfilePhoto = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        const m = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - m)/2, (img.height - m)/2, m, m, 0, 0, 180, 180);
+        pendingPhotoDataUrl = c.toDataURL('image/jpeg', 0.78);
+        document.getElementById('profAvatar').src = pendingPhotoDataUrl;
+        // Ask confirmation before saving new photo
+        toggleProfileEditMode(true);
+        askProfileConfirm();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.askProfileConfirm = () => {
+    const name = document.getElementById('profName').value.trim();
+    if (!name) return toast('कृपया पहले अपना नाम लिखें');
+    const modal = document.getElementById('confirmProfileModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  };
+
+  window.closeProfileConfirm = () => {
+    const modal = document.getElementById('confirmProfileModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    if (pendingPhotoDataUrl) {
+      pendingPhotoDataUrl = null;
+      applyProfileToUI();
+    }
+  };
+
+  window.confirmSaveUserProfile = async () => {
+    const name = document.getElementById('profName').value.trim();
+    const phone = document.getElementById('profPhone').value.trim();
+    const address = document.getElementById('profAddress').value.trim();
+    const photo = pendingPhotoDataUrl || userProfile.photo || '';
+    pendingPhotoDataUrl = null;
+
+    userProfile = { ...userProfile, name, phone, address, photo, updatedAt: Date.now() };
+    writeCache(K.PROFILE, userProfile);
+
+    const modal = document.getElementById('confirmProfileModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+
+    applyProfileToUI(); // Switches automatically to View Mode & hides Save button!
+    if (navigator.onLine) {
+      await set(ref(db, `bazaar/profiles/${myClientId}`), userProfile);
+      toast('✅ प्रोफाइल अपडेट और सेव हो गई!');
+    } else {
+      toast('💾 फोन स्टोरेज में सेव हो गई!');
+    }
+  };
+
+  // CUSTOMER SEARCH & STOCK
+  function renderCustomerSearch() {
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const grouped = [];
+    Object.entries(stockMap).forEach(([shopId, items]) => {
+      const shop = shopsMap[shopId];
+      if (!shop) return;
+      Object.entries(items || {}).forEach(([prodId, p]) => {
+        if (activeCat !== 'All' && p.cat !== activeCat) return;
+        if (q && !p.name.toLowerCase().includes(q) && !shop.name.toLowerCase().includes(q)) return;
+        grouped.push({ shopId, shop, prodId, ...p });
+      });
+    });
+    grouped.sort((a, b) => a.price - b.price);
+    document.getElementById('resultCount').textContent = `${grouped.length} विकल्प`;
+    document.getElementById('resultHeading').textContent = q ? `"${q}" के परिणाम (सस्ते पहले)` : 'गाँव का पूरा स्टॉक';
+
+    const box = document.getElementById('productList');
+    if (!grouped.length) {
+      box.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-500 border border-slate-200">कोई सामान नहीं मिला। कुछ और लिखकर खोजें!</div>`;
+      return;
+    }
+    box.innerHTML = grouped.map(item => `
+      <div class="bg-white rounded-3xl p-3.5 border border-slate-200 shadow-xs space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${item.cat}</span>
+            <h3 class="text-sm font-black text-slate-950 mt-1">${item.name}</h3>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">
+              🏪 ${item.shop.name} • ${item.shop.isOpen ? '<span class="text-emerald-700 font-bold">खुली है</span>' : '<span class="text-rose-600 font-bold">बंद है</span>'}
+            </div>
+            <div class="text-[10px] text-slate-400">📍 ${item.shop.area || 'Dangari'}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-lg font-black text-emerald-900">₹${item.price}</div>
+            <div class="text-[9px] font-bold text-slate-400">प्रति पीस/पैक</div>
+          </div>
+        </div>
+        <div class="grid ${item.shop.onlineOrder ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-1 border-t border-slate-100">
+          <button onclick="sendStockCheck('${item.shopId}', '${item.prodId}', '${item.name.replace(/'/g,'')}', ${item.price})"
+            class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-xs py-2.5 rounded-xl tap">
+            ✅ Check Stock
+          </button>
+          ${item.shop.onlineOrder ? `
+            <button onclick="openOrderSheet('${item.shopId}', '${item.prodId}', '${item.name.replace(/'/g,'')}', ${item.price})"
+              class="bg-emerald-900 hover:bg-emerald-800 text-white font-black text-xs py-2.5 rounded-xl tap">
+              🛒 ऑर्डर करें
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.sendStockCheck = async (shopId, prodId, prodName, price) => {
+    if (!navigator.onLine) return toast('⚠️ इंटरनेट बंद है, चेक नहीं भेज सकते');
+    await set(push(ref(db, 'bazaar/checks')), {
+      clientId: myClientId, shopId, shopName: shopsMap[shopId]?.name || 'Shop',
+      prodId, prodName, price, status: 'pending', createdAt: Date.now()
+    });
+    toast('📡 दुकानदार को लाइव नोटिफिकेशन भेजा गया!');
+  };
+
+  function renderMyChecks() {
+    const mine = Object.entries(checksMap)
+      .map(([id, c]) => ({ id, ...c }))
+      .filter(c => c.clientId === myClientId)
+      .sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
+    const wrap = document.getElementById('myChecksWrap');
+    if (!mine.length) { wrap.classList.add('hidden'); return; }
+    wrap.classList.remove('hidden');
+    document.getElementById('myChecksList').innerHTML = mine.map(c => {
+      const badge = c.status === 'available'
+        ? '<span class="bg-emerald-100 text-emerald-900 font-black px-2.5 py-1 rounded-full text-[10px]">🟢 उपलब्ध है!</span>'
+        : c.status === 'out'
+        ? '<span class="bg-rose-100 text-rose-800 font-black px-2.5 py-1 rounded-full text-[10px]">🔴 खत्म है</span>'
+        : '<span class="bg-amber-100 text-amber-900 font-bold px-2.5 py-1 rounded-full text-[10px]">⏳ देख रहे हैं...</span>';
+      return `<div class="bg-white rounded-2xl p-3 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-black text-slate-900 truncate">${c.prodName} (₹${c.price})</div>
+          <div class="text-[10px] text-slate-500 truncate">🏪 ${c.shopName}</div>
+        </div>${badge}</div>`;
+    }).join('');
+  }
+
+  window.clearOldChecks = async () => {
+    const entries = Object.entries(checksMap).filter(([, c]) => c.clientId === myClientId);
+    for (const [id] of entries) await set(ref(db, `bazaar/checks/${id}`), null);
+  };
+
+  // MY ORDERS (Profile screen)
+  function renderMyOrders() {
+    const mine = Object.entries(ordersMap)
+      .map(([id, o]) => ({ id, ...o }))
+      .filter(o => o.clientId === myClientId)
+      .sort((a, b) => b.createdAt - a.createdAt);
+    document.getElementById('myOrdersCount').textContent = mine.length;
+    document.getElementById('myOrdersList').innerHTML = mine.length ? mine.map(o => `
+      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-1">
+        <div class="flex justify-between font-black">
+          <span>${o.name} × ${o.qty}</span><span class="text-emerald-800">₹${o.total}</span>
+        </div>
+        <div class="text-[10px] text-slate-500">🏪 ${o.shopName} • ${o.mode === 'delivery' ? '🛵 डिलीवरी' : '🏃 सेल्फ पिकअप'}</div>
+        <div class="pt-0.5">
+          ${o.status === 'ready'
+            ? '<span class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✅ तैयार है!</span>'
+            : '<span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">⏳ दुकानदार देख रहे हैं</span>'}
+        </div>
+      </div>
+    `).join('') : '<p class="text-slate-400 text-center py-3">अभी आपने कोई ऑर्डर नहीं किया है।</p>';
+  }
+
+  // ORDER SHEET (Auto-fills from Profile!)
+  window.openOrderSheet = (shopId, prodId, name, price) => {
+    pendingOrderCtx = { shopId, shopName: shopsMap[shopId]?.name || '', prodId, name, price };
+    orderQty = 1;
+    document.getElementById('ordQtyTxt').textContent = orderQty;
+    document.getElementById('ordName').value = userProfile.name || '';
+    document.getElementById('ordPhone').value = userProfile.phone || '';
+    document.getElementById('ordAddr').value = userProfile.address || '';
+    updateOrderSummary();
+    setOrderMode('pickup');
+    document.getElementById('orderSheet').classList.add('show');
+  };
+  window.closeOrderSheet = () => document.getElementById('orderSheet').classList.remove('show');
+  window.changeQty = (d) => { orderQty = Math.max(1, orderQty + d); document.getElementById('ordQtyTxt').textContent = orderQty; updateOrderSummary(); };
+  function updateOrderSummary() {
+    if (!pendingOrderCtx) return;
+    document.getElementById('orderItemSummary').innerHTML = `
+      <div class="font-black text-emerald-950">${pendingOrderCtx.name} × ${orderQty}</div>
+      <div class="flex justify-between mt-1 text-emerald-800 font-bold">
+        <span>🏪 ${pendingOrderCtx.shopName}</span><span>कुल: ₹${pendingOrderCtx.price * orderQty}</span>
+      </div>`;
+  }
+  window.setOrderMode = (m) => {
+    orderMode = m;
+    document.getElementById('modePickupBtn').className = m === 'pickup' ? 'p-2.5 rounded-xl border-2 border-emerald-800 bg-emerald-50 text-emerald-900 font-bold text-xs' : 'p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs';
+    document.getElementById('modeDeliveryBtn').className = m === 'delivery' ? 'p-2.5 rounded-xl border-2 border-emerald-800 bg-emerald-50 text-emerald-900 font-bold text-xs' : 'p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs';
+  };
+  window.submitOrder = async () => {
+    const custName = document.getElementById('ordName').value.trim();
+    const custPhone = document.getElementById('ordPhone').value.trim();
+    const custAddr = document.getElementById('ordAddr').value.trim();
+    if (!custName || custPhone.length < 10) return toast('सही नाम और 10 अंक का नंबर लिखें');
+    if (!navigator.onLine) return toast('⚠️ इंटरनेट बंद है, ऑर्डर नहीं भेजा जा सकता');
+    await push(ref(db, 'bazaar/orders'), {
+      ...pendingOrderCtx, clientId: myClientId, qty: orderQty,
+      total: pendingOrderCtx.price * orderQty, mode: orderMode,
+      custName, custPhone, custAddr, status: 'new', createdAt: Date.now()
+    });
+    closeOrderSheet();
+    toast('🎉 ऑर्डर दुकानदार को भेज दिया गया!');
+  };
+
+  // SHOPKEEPER
+  function renderShopSelect() {
+    document.getElementById('shopSelect').innerHTML = Object.entries(shopsMap).map(([id, s]) =>
+      `<option value="${id}" ${id === activeShopId ? 'selected' : ''}>${s.name}</option>`).join('');
+  }
+  window.changeActiveShop = (id) => { activeShopId = id; renderShopPanel(); };
+  window.toggleShopFlag = async (flag) => {
+    if (!navigator.onLine) return toast('⚠️ इंटरनेट बंद है');
+    await update(ref(db, `bazaar/shops/${activeShopId}`), { [flag]: !shopsMap[activeShopId]?.[flag] });
+    toast('✅ स्टेटस अपडेट हो गया!');
+  };
+  function renderShopPanel() {
+    const shop = shopsMap[activeShopId];
+    if (!shop) return;
+    document.getElementById('activeShopTitle').textContent = shop.name;
+    document.getElementById('toggleOpenTxt').textContent = shop.isOpen ? '🟢 खुली है' : '🔴 बंद है';
+    document.getElementById('toggleOnlineTxt').textContent = shop.onlineOrder ? '🟢 चालू (ON)' : '⚪ बंद (OFF)';
+
+    const reqs = Object.entries(checksMap).map(([id, c]) => ({ id, ...c })).filter(c => c.shopId === activeShopId && c.status === 'pending').sort((a, b) => b.createdAt - a.createdAt);
+    document.getElementById('pendingCheckBadge').textContent = reqs.length;
+    document.getElementById('shopCheckRequests').innerHTML = reqs.length ? reqs.map(r => `
+      <div class="bg-white rounded-2xl p-3 border border-amber-200 space-y-2">
+        <div class="flex justify-between font-black"><span>${r.prodName}</span><span>₹${r.price}</span></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="replyStockCheck('${r.id}', 'available')" class="bg-emerald-700 text-white font-bold py-2 rounded-xl tap">✅ हाँ, है</button>
+          <button onclick="replyStockCheck('${r.id}', 'out')" class="bg-rose-600 text-white font-bold py-2 rounded-xl tap">❌ नहीं है</button>
+        </div>
+      </div>`).join('') : '<p class="text-slate-500 text-center py-2">कोई पेंडिंग सवाल नहीं है।</p>';
+
+    const ords = Object.entries(ordersMap).map(([id, o]) => ({ id, ...o })).filter(o => o.shopId === activeShopId).sort((a, b) => b.createdAt - a.createdAt);
+    document.getElementById('pendingOrderBadge').textContent = ords.filter(o => o.status === 'new').length;
+    document.getElementById('shopOrdersList').innerHTML = ords.length ? ords.map(o => `
+      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-1.5">
+        <div class="flex justify-between font-black"><span>${o.name} × ${o.qty}</span><span class="text-emerald-800">₹${o.total}</span></div>
+        <div class="text-[11px] text-slate-600">👤 ${o.custName} • <a href="tel:${o.custPhone}" class="text-blue-700 font-bold underline">${o.custPhone}</a></div>
+        ${o.custAddr ? `<div class="text-[10px] text-slate-500">📍 ${o.custAddr}</div>` : ''}
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full border">${o.mode === 'delivery' ? '🛵 डिलीवरी' : '🏃 सेल्फ पिकअप'}</span>
+          ${o.status === 'new' ? `<button onclick="markOrderReady('${o.id}')" class="bg-emerald-800 text-white text-[10px] font-bold px-3 py-1 rounded-lg">✅ तैयार है</button>` : `<span class="text-[10px] font-black text-emerald-700">✓ तैयार</span>`}
+        </div>
+      </div>`).join('') : '<p class="text-slate-500 text-center py-2">अभी कोई ऑर्डर नहीं आया।</p>';
+  }
+  window.replyStockCheck = async (id, status) => { await update(ref(db, `bazaar/checks/${id}`), { status }); toast('✅ जवाब भेज दिया!'); };
+  window.markOrderReady = async (id) => { await update(ref(db, `bazaar/orders/${id}`), { status: 'ready' }); toast('✅ ऑर्डर तैयार मार्क किया गया!'); };
+  window.addProductToShop = async () => {
+    const name = document.getElementById('newProdName').value.trim();
+    const cat = document.getElementById('newProdCat').value;
+    const price = Number(document.getElementById('newProdPrice').value);
+    if (!name || !price) return toast('सही नाम और रेट डालें');
+    await push(ref(db, `bazaar/stock/${activeShopId}`), { name, cat, price });
+    document.getElementById('newProdName').value = ''; document.getElementById('newProdPrice').value = '';
+    toast('✅ आइटम जुड़ गया!');
+  };
+</script>
+
+<!-- PWA INSTALL HANDLER -->
+<script>
+  let deferredPrompt = null;
+  const installBanner = document.getElementById('pwaInstallBanner');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferredPrompt = e;
+    if (installBanner) installBanner.classList.remove('hidden');
+  });
+  window.installWebApp = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted' && installBanner) installBanner.classList.add('hidden');
+      deferredPrompt = null;
+    } else {
+      alert('Install karne ke liye Chrome ke 3-dot (⋮) menu par click karein aur "Add to Home screen" ya "Install app" chunein.');
+    }
+  };
+  window.addEventListener('appinstalled', () => {
+    if (installBanner) installBanner.classList.add('hidden');
+    if (typeof window.toast === 'function') window.toast('✅ App home screen par install ho gaya!');
+  });
+</script>
+
+  <!-- CONFIRM PROFILE UPDATE MODAL -->
+  <div id="confirmProfileModal" class="fixed inset-0 z-[180] bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-5">
+    <div class="bg-white w-full max-w-[320px] rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mx-auto">⚠️</div>
+      <h3 class="text-base font-black text-slate-950">क्या आप पक्का अपडेट करना चाहते हैं?</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">कृपया अपना नाम, मोबाइल नंबर और पता जांच लें। Confirm दबाने पर नई जानकारी सेव हो जाएगी।</p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeProfileConfirm()" class="bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl tap">रद्द करें</button>
+        <button type="button" onclick="confirmSaveUserProfile()" class="bg-emerald-900 text-white font-black text-xs py-2.5 rounded-xl shadow tap">✅ हाँ, सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MANDI BHAV BOTTOM SHEET (From Apna Dangari) -->
+  <div id="mandiSheet" class="sheet-backdrop" onclick="closeSheet('mandiSheet')">
+    <div class="sheet-panel space-y-3" onclick="event.stopPropagation()">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-950">🌾 ताज़ा मंडी भाव (₹/क्विंटल)</h3>
+        <button onclick="closeSheet('mandiSheet')" class="text-slate-400 font-bold text-lg px-2">✕</button>
+      </div>
+      <div class="divide-y divide-slate-100 text-xs">
+        <div class="py-2.5 flex justify-between"><span class="font-bold">जीरा (Jeera)</span><span class="text-emerald-700 font-black">₹23,500 – ₹25,200</span></div>
+        <div class="py-2.5 flex justify-between"><span class="font-bold">ईसबगोल (Isabgol)</span><span class="text-emerald-700 font-black">₹13,200 – ₹14,400</span></div>
+        <div class="py-2.5 flex justify-between"><span class="font-bold">बाजरा (Bajra)</span><span class="text-emerald-700 font-black">₹2,350 – ₹2,550</span></div>
+        <div class="py-2.5 flex justify-between"><span class="font-bold">ग्वार (Guar)</span><span class="text-emerald-700 font-black">₹5,150 – ₹5,450</span></div>
+        <div class="py-2.5 flex justify-between"><span class="font-bold">सरसों (Mustard)</span><span class="text-emerald-700 font-black">₹5,400 – ₹5,750</span></div>
+      </div>
+      <p class="text-[10px] text-slate-400 text-center">अनुमानित भाव • जैसलमेर / पोकरण / जोधपुर मंडी</p>
+    </div>
+  </div>
+
+  <!-- EMERGENCY HELPLINE BOTTOM SHEET (From Apna Dangari) -->
+  <div id="helplineSheet" class="sheet-backdrop" onclick="closeSheet('helplineSheet')">
+    <div class="sheet-panel space-y-3" onclick="event.stopPropagation()">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-950">🚨 Emergency Helpline</h3>
+        <button onclick="closeSheet('helplineSheet')" class="text-slate-400 font-bold text-lg px-2">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+        <a href="tel:112" class="bg-rose-50 text-rose-800 p-3.5 rounded-2xl text-center border border-rose-100 tap">🚓<br>Police 112</a>
+        <a href="tel:108" class="bg-emerald-50 text-emerald-800 p-3.5 rounded-2xl text-center border border-emerald-100 tap">🚑<br>Ambulance 108</a>
+        <a href="tel:101" class="bg-amber-50 text-amber-800 p-3.5 rounded-2xl text-center border border-amber-100 tap">🚒<br>Fire 101</a>
+        <a href="tel:181" class="bg-blue-50 text-blue-800 p-3.5 rounded-2xl text-center border border-blue-100 tap">👩<br>Women 181</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.openSheet = (id) => document.getElementById(id)?.classList.add('show');
+    window.closeSheet = (id) => document.getElementById(id)?.classList.remove('show');
+  </script>
+</body>
+</html>
